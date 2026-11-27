@@ -23,7 +23,7 @@ const SCENARIOS: { id: string; label: string; input: Partial<InvitationContentIn
 const SCHEDULE = [
   { labelAr: 'الاستقبال', time: '7:30 م' },
   { labelAr: 'الزفة', time: '9:30 م' },
-  { labelAr: 'القهوة', time: '10:00 م' },
+  { labelAr: 'العشاء', time: '10:00 م' },
 ];
 
 /** Dev-only: the greeting screen before and after the new card, on one phone, per design and scenario. */

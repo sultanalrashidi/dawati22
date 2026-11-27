@@ -1,4 +1,5 @@
 import type { ScheduleItem } from "@/lib/events/types";
+import { arabicIncludes, toWesternDigits } from "@/lib/arabic";
 import type { SceneCanvas, ScheduleLayer, Transform, TypographyDoc } from "@/lib/themes/builder/types";
 import { justifyFor, layerHeightCqw, scaled, textStyleToCss } from "./style";
 
@@ -22,6 +23,7 @@ export function ScheduleContent({
   transform,
   canvas,
   scheduleItems,
+  venue,
 }: {
   layer: ScheduleLayer;
   typography: TypographyDoc;
@@ -33,8 +35,13 @@ export function ScheduleContent({
    * real guest must not be shown invented times.
    */
   scheduleItems?: ScheduleItem[] | null;
+  /** The venue, printed first in the `row` display under a map pin. */
+  venue?: string;
 }) {
   const items = scheduleItems === undefined ? SAMPLE_ITEMS : (scheduleItems ?? []);
+  if (layer.display === "row") {
+    return <ScheduleRow layer={layer} typography={typography} items={items} venue={venue} />;
+  }
 
   const titleCss = textStyleToCss(layer.titleStyle, typography);
   const timeCss = textStyleToCss(layer.timeStyle, typography);
@@ -65,6 +72,71 @@ export function ScheduleContent({
             style={{ ...labelCss, textAlign: "start" }}>{item.labelAr}</span>
           <span className={scrollable ? "shrink-0 whitespace-nowrap" : undefined}
             style={{ ...timeCss, textAlign: "end" }}>{item.time}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+type IconKind = "pin" | "door" | "sparkle" | "cup" | "plate" | "clock";
+
+/** A line icon for a programme item, guessed from its label. */
+function iconFor(label: string): IconKind {
+  if (arabicIncludes(label, "استقبال") || arabicIncludes(label, "دخول")) return "door";
+  if (arabicIncludes(label, "زفة") || arabicIncludes(label, "العروس")) return "sparkle";
+  if (arabicIncludes(label, "قهوة") || arabicIncludes(label, "شاي")) return "cup";
+  if (arabicIncludes(label, "عشاء") || arabicIncludes(label, "بوفيه")) return "plate";
+  return "clock";
+}
+
+const ICON_PATHS: Record<IconKind, string> = {
+  pin: "M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  door: "M6.5 21V10a5.5 5.5 0 0 1 11 0v11 M4 21h16 M12 4.5V21",
+  sparkle: "M12 3l1.7 4.6L18.5 9l-4.8 1.6L12 15l-1.7-4.4L5.5 9l4.8-1.4z M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z",
+  cup: "M5 10h11v4.5a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 14.5z M16 11.5h1.5a2.5 2.5 0 0 1 0 5H16 M8.5 3.5c-.8 1 .8 2 0 3 M12 3.5c-.8 1 .8 2 0 3",
+  plate: "M12 18.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2.5 4v16 M21.5 4c-1.5 1-1.5 5 0 6v10",
+  clock: "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z M12 7.5V12l3 2",
+};
+
+function LineIcon({ kind, size }: { kind: IconKind; size: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.3}
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={ICON_PATHS[kind]} />
+    </svg>
+  );
+}
+
+/**
+ * The programme as one strip: the venue, then each item, side by side under a
+ * line icon and divided by hairlines. Times print in Latin digits, as the
+ * owner's reference card does.
+ */
+function ScheduleRow({
+  layer,
+  typography,
+  items,
+  venue,
+}: {
+  layer: ScheduleLayer;
+  typography: TypographyDoc;
+  items: ScheduleItem[];
+  venue?: string;
+}) {
+  const timeCss = textStyleToCss(layer.timeStyle, typography);
+  const labelCss = textStyleToCss(layer.labelStyle, typography);
+  const cells: { icon: IconKind; label: string; time: string }[] = [
+    ...(venue ? [{ icon: "pin" as const, label: venue, time: "" }] : []),
+    ...items.map((item) => ({ icon: iconFor(item.labelAr), label: item.labelAr, time: toWesternDigits(item.time) })),
+  ];
+  return (
+    <div dir="rtl" className="flex h-full w-full items-stretch justify-center">
+      {cells.map((cell, index) => (
+        <div key={`${cell.label}-${index}`} className="flex min-w-0 flex-1 flex-col items-center justify-start text-center"
+          style={{ borderInlineStart: index > 0 ? `1px solid ${String(timeCss.color)}` : undefined, paddingInline: scaled(4), gap: scaled(2) }}>
+          <span style={{ color: timeCss.color, opacity: 0.85 }}><LineIcon kind={cell.icon} size={scaled(18)} /></span>
+          <span className="break-words" style={{ ...labelCss, lineHeight: 1.25 }}>{cell.label}</span>
+          {cell.time && <span className="whitespace-nowrap" style={timeCss}>{cell.time}</span>}
         </div>
       ))}
     </div>

@@ -271,6 +271,17 @@ export const CONTENT_FIELDS = [
   "inviteLine",
   "inshallah",
   "closing",
+  // --- The card layout (2026-11): one inviting mother, tags above the names ---
+  "prelude",
+  "hostLead",
+  "hostNames",
+  "inviteVerbShort",
+  "firstTag",
+  "firstName",
+  "secondTag",
+  "secondName",
+  "dateLead",
+  "dateNumeric",
 ] as const;
 export type ContentField = (typeof CONTENT_FIELDS)[number];
 
@@ -300,6 +311,16 @@ export const CONTENT_FIELD_LABELS_AR: Record<ContentField, string> = {
   inviteLine: "الدعوة كاملة (الداعي + العروسين)",
   inshallah: "وذلك بمشيئة الله تعالى",
   closing: "الخاتمة",
+  prelude: "المقدمة (حلّت علينا مناسبة سعيدة…)",
+  hostLead: "تتشرف",
+  hostNames: "اسم الداعية (كنية الأم أو الأمّين)",
+  inviteVerbShort: "بدعوتكم لحضور حفل زفاف (سطر لحاله)",
+  firstTag: "وصف الاسم الأول (ابنتي الغالية…)",
+  firstName: "الاسم الأول (ابن الداعية)",
+  secondTag: "وصف الاسم الثاني (ابنكم الكريم…)",
+  secondName: "الاسم الثاني",
+  dateLead: "وذلك بمشيئة الله مساء يوم …",
+  dateNumeric: "التاريخ بالأرقام (هجري الموافق ميلادي)",
 };
 
 // ---------------------------------------------------------------------------
@@ -461,6 +482,12 @@ export interface ScheduleLayer extends LayerCommon {
   type: "schedule";
   /** Opt-in scrolling inside the authored box; absent keeps existing layouts. */
   overflow?: "scroll";
+  /**
+   * `row` lays the items side by side under a small line icon, divided by thin
+   * rules, with the venue first — the strip at the foot of the owner's
+   * reference card. Absent keeps the stacked timeline.
+   */
+  display?: "row";
   title: string;
   titleStyle: TextStyle;
   timeStyle: TextStyle;

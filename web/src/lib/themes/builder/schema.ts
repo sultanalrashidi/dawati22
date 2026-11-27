@@ -182,6 +182,7 @@ const scheduleLayerSchema = z.object({
   ...layerCommon,
   type: z.literal("schedule"),
   overflow: z.literal("scroll").optional(),
+  display: z.literal("row").optional(),
   title: z.string().max(120),
   titleStyle: textStyleSchema,
   timeStyle: textStyleSchema,

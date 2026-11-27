@@ -16,6 +16,19 @@ export interface HostValues {
   hostLineAr: string;
 }
 
+/** Who invites in the template mode: both mothers, or one of them alone. */
+type Inviter = "both" | "bride" | "groom";
+const INVITERS: readonly Inviter[] = ["both", "bride", "groom"];
+
+/** An edit opens on whichever mothers the saved invitation names. */
+function inviterOf(defaults: HostValues | undefined): Inviter {
+  const groom = defaults?.groomMotherAr.trim() ?? "";
+  const bride = defaults?.brideMotherAr.trim() ?? "";
+  if (bride && !groom) return "bride";
+  if (groom && !bride) return "groom";
+  return "both";
+}
+
 /**
  * The host (الداعي) block. The host of a women's-section invitation is always
  * the two mothers, so the default mode asks only for their kunyas and the
@@ -38,6 +51,9 @@ export function HostFields({
 }) {
   const [mode, setMode] = useState<HostModeKind>(defaults?.hostMode ?? DEFAULT_HOST_MODE);
   const template = mode === "TEMPLATE";
+  const [who, setWho] = useState<Inviter>(() => inviterOf(defaults));
+  const askGroomMother = template && who !== "bride";
+  const askBrideMother = template && who !== "groom";
 
   return (
     <fieldset className="flex flex-col gap-4 rounded-xl border border-border p-4">
@@ -68,24 +84,40 @@ export function HostFields({
       </div>
 
       <div className={template ? "flex flex-col gap-2 text-sm" : "hidden"}>
-        <div className="grid grid-cols-2 gap-4">
-          <label className="flex flex-col gap-1.5">
+        <span className="text-fg-muted">{f.hostWhoLabel}</span>
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
+          {INVITERS.map((option) => (
+            <label key={option} className="flex items-center gap-2">
+              <input type="radio" name="hostWho" value={option} checked={who === option} onChange={() => setWho(option)} />
+              {option === "both" ? f.hostWhoBoth : option === "bride" ? f.hostWhoBride : f.hostWhoGroom}
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div className={template ? "flex flex-col gap-2 text-sm" : "hidden"}>
+        <div className={askGroomMother && askBrideMother ? "grid grid-cols-2 gap-4" : "grid grid-cols-1 gap-4"}>
+          <label className={askGroomMother ? "flex flex-col gap-1.5" : "hidden"}>
             <span className="text-fg-muted">{f.groomMotherLabel}</span>
             <input
               name="groomMotherAr"
-              required={template}
-              minLength={template ? 2 : undefined}
+              // A mother who is not inviting is not posted at all, so the
+              // server stores her as null and the card names the other alone.
+              disabled={!askGroomMother}
+              required={askGroomMother}
+              minLength={askGroomMother ? 2 : undefined}
               placeholder={f.groomMotherPlaceholder}
               defaultValue={defaults?.groomMotherAr ?? ""}
               className={FIELD}
             />
           </label>
-          <label className="flex flex-col gap-1.5">
+          <label className={askBrideMother ? "flex flex-col gap-1.5" : "hidden"}>
             <span className="text-fg-muted">{f.brideMotherLabel}</span>
             <input
               name="brideMotherAr"
-              required={template}
-              minLength={template ? 2 : undefined}
+              disabled={!askBrideMother}
+              required={askBrideMother}
+              minLength={askBrideMother ? 2 : undefined}
               placeholder={f.brideMotherPlaceholder}
               defaultValue={defaults?.brideMotherAr ?? ""}
               className={FIELD}

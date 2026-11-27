@@ -503,6 +503,7 @@ function LayerContent({
           transform={transform}
           canvas={canvas}
           scheduleItems={scheduleItems}
+          venue={content.locationName}
         />
       );
     case "notes":

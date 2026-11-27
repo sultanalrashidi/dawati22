@@ -132,6 +132,126 @@ export function musicToPlay(stored: string | null | undefined): string {
   return isUnchosenMusic(stored) ? DEFAULT_MUSIC_TRACK : (stored as string);
 }
 
+// ---------------------------------------------------------------------------
+// The card layout (2026-11): the owner's reference card
+// ---------------------------------------------------------------------------
+
+/**
+ * The short verse that opens the card in place of the Quran verse, one line
+ * per line. The tatweel is set by hand so the three lines run to a similar
+ * width, the way the calligrapher's reference card justifies them.
+ */
+export const PRELUDE_LINES = [
+  "حلّـت علينـا مناسبـة سعيـدة",
+  "فحـقّ علينـا أن ندعوكـم لهـا",
+  "بحـروفٍ يملؤهـا الحـبّ والتقديـر",
+] as const;
+
+/** Above the two names, by who invites. Third person to the guest ("ابنكم"). */
+const TAGS = {
+  brideMother: { first: "ابنتي الغالية", second: "ابنكم الكريم" },
+  groomMother: { first: "ابني الغالي", second: "ابنتكم الغالية" },
+  both: { first: "ابننا الغالي", second: "ابنتنا الغالية" },
+} as const;
+
+const TATWEEL = "\u0640";
+/** Letters that never join the letter after them — no tatweel can follow them. */
+const NON_FORWARD_JOINING = new Set([..."اأإآٱدذرزوؤةء"]);
+const ARABIC_LETTER = /[\u0621-\u064A]/;
+
+/**
+ * Stretch a name with tatweel (كشيدة) at its LAST joint, as a calligrapher
+ * draws a name on a card: «رفيف» → «رفيـــف», «عصام» → «عصـــام»,
+ * «أم عبدالله» → «أم عبـــدالله». Only the last word is stretched; the lam-alef
+ * pair and the word «الله» are never split, since tatweel would break their
+ * ligatures. A name with no joint (all non-joining letters) is returned as is.
+ */
+export function stretchName(name: string, count = 3): string {
+  const words = name.trim().split(/\s+/);
+  const word = words[words.length - 1] ?? "";
+  const chars = [...word];
+  const allah = word.indexOf("الله");
+  for (let i = chars.length - 2; i >= 0; i--) {
+    const c = chars[i];
+    const next = chars[i + 1];
+    if (!ARABIC_LETTER.test(c) || !ARABIC_LETTER.test(next)) continue;
+    if (NON_FORWARD_JOINING.has(c)) continue;
+    if (c === "ل" && "اأإآ".includes(next)) continue;
+    if (allah >= 0 && i >= allah) continue;
+    chars.splice(i + 1, 0, TATWEEL.repeat(count));
+    words[words.length - 1] = chars.join("");
+    return words.join(" ");
+  }
+  return name;
+}
+
+/** Who the template host line names: one mother, the other, both, or neither. */
+function inviter(input: Partial<InvitationTextFields>): "groomMother" | "brideMother" | "both" | "free" {
+  if ((input.hostMode ?? DEFAULT_HOST_MODE) === "FREE") return "free";
+  const groom = clean(input.groomMotherAr);
+  const bride = clean(input.brideMotherAr);
+  if (bride && !groom) return "brideMother";
+  if (groom && !bride) return "groomMother";
+  return "both";
+}
+
+/**
+ * The card's host block and the two names under their tags. The inviting
+ * mother's own child is named FIRST (on the right) — the owner's decision of
+ * 2026-11-27 — so a card from the bride's mother leads with the bride. With
+ * both mothers, or neither, the groom leads as before.
+ */
+export function composeCardParts(input: InvitationContentInput): Pick<
+  ResolvedContent,
+  "hostLead" | "hostNames" | "firstTag" | "firstName" | "secondTag" | "secondName"
+> {
+  const who = inviter(input);
+  const couple = input.couples[0] ?? EMPTY_COUPLE;
+  const groom = stretchName(groomGivenName(couple));
+  const bride = stretchName(brideGivenName(couple));
+  if (who === "free") {
+    return { hostLead: "", hostNames: clean(input.hostLineAr), firstTag: "", firstName: groom, secondTag: "", secondName: bride };
+  }
+  const mothers = [clean(input.groomMotherAr), clean(input.brideMotherAr)].filter(Boolean);
+  const hostNames = mothers.length > 0
+    ? mothers.map((m) => stretchName(m)).join(" و ")
+    : `${HOST_LINE_GROOM_MOTHER} و${HOST_LINE_BRIDE_MOTHER}`;
+  const tags = TAGS[who];
+  const brideFirst = who === "brideMother";
+  return {
+    hostLead: HOST_LINE_LEAD,
+    hostNames,
+    firstTag: tags.first,
+    firstName: brideFirst ? bride : groom,
+    secondTag: tags.second,
+    secondName: brideFirst ? groom : bride,
+  };
+}
+
+const WEEKDAY_FORMATTER = riyadhDateFormat("ar-SA", { weekday: "long" });
+const HOUR_FORMATTER = riyadhDateFormat("en-GB", { hour: "2-digit", hourCycle: "h23" });
+const HIJRI_NUMERIC = riyadhDateFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "2-digit", month: "2-digit", year: "numeric" });
+const GREGORIAN_NUMERIC = riyadhDateFormat("en-u-ca-gregory-nu-latn", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+function numericDate(formatter: Intl.DateTimeFormat, date: Date): string {
+  const parts = Object.fromEntries(formatter.formatToParts(date).map((p) => [p.type, p.value]));
+  return `${parts.day} . ${parts.month} . ${parts.year}`;
+}
+
+/** «وذلك بمشيئة الله مساء يوم الجمعة» — morning before noon, evening after. */
+export function dateLeadFor(date: Date): string {
+  const hour = Number(HOUR_FORMATTER.format(date));
+  return `وذلك بمشيئة الله ${hour >= 12 ? "مساء" : "صباح"} يوم ${WEEKDAY_FORMATTER.format(date)}`;
+}
+
+/**
+ * «06 . 07 . 1447   الموافق   26 . 12 . 2025» in Latin digits. In a
+ * right-to-left line the Hijri date sits on the right and reads day first.
+ */
+export function dateNumericFor(date: Date): string {
+  return `${numericDate(HIJRI_NUMERIC, date)}   الموافق   ${numericDate(GREGORIAN_NUMERIC, date)}`;
+}
+
 export const NOTE_NO_PHOTOS = "نرجو عدم التصوير حفاظاً على خصوصية الحفل";
 export const NOTE_NO_CHILDREN = "يرجى عدم اصطحاب الأطفال";
 export const NOTE_SHOW_PASS = "الدعوة شخصية — يرجى إبراز رمز الدعوة عند الدخول";
@@ -431,6 +551,11 @@ export function resolveContent(input: InvitationContentInput): ResolvedContent {
     inviteLine: [hostLine, INVITE_VERB, coupleLine].filter(Boolean).join("\n"),
     inshallah: INSHALLAH,
     closing: closingText(input.closingAr),
+    prelude: PRELUDE_LINES.join("\n"),
+    ...composeCardParts(input),
+    inviteVerbShort: INVITE_VERB,
+    dateLead: dateLeadFor(date),
+    dateNumeric: dateNumericFor(date),
   };
 }
 

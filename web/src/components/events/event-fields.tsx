@@ -4,7 +4,6 @@ import {
   COUPLE_FORMAT_KINDS,
   DEFAULT_COUPLE_FORMAT,
   DEFAULT_OPENING_KIND,
-  INVITATION_OPENING_KINDS,
   type CoupleFormatKind,
   type HostModeKind,
   type InvitationOpeningKind,
@@ -33,14 +32,6 @@ const FIELD =
 const AREA = "rounded-lg border border-border bg-bg px-3 py-2 text-fg outline-none focus:border-accent";
 
 type FormCopy = Dictionary["events"]["form"];
-
-/** Which dictionary label names each opening — the long texts themselves live in content.ts. */
-const OPENING_LABEL_KEYS: Record<InvitationOpeningKind, keyof FormCopy> = {
-  VERSE: "openingVerse",
-  DUA: "openingDua",
-  BASMALA: "openingBasmala",
-  NONE: "openingNone",
-};
 
 const COUPLE_FORMAT_LABEL_KEYS: Record<CoupleFormatKind, keyof FormCopy> = {
   ALA: "coupleFormatAla",
@@ -125,20 +116,9 @@ export function EventFields({
         </label>
       )}
 
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="text-fg-muted">{f.openingLabel}</span>
-        <select
-          name="openingKind"
-          defaultValue={defaults?.openingKind ?? DEFAULT_OPENING_KIND}
-          className={FIELD}
-        >
-          {INVITATION_OPENING_KINDS.map((kind) => (
-            <option key={kind} value={kind}>
-              {f[OPENING_LABEL_KEYS[kind]]}
-            </option>
-          ))}
-        </select>
-      </label>
+      {/* The card opens with the prelude since 2026-11-28, so the opening is no
+          longer asked for; the stored choice is carried through unchanged. */}
+      <input type="hidden" name="openingKind" value={defaults?.openingKind ?? DEFAULT_OPENING_KIND} />
 
       <HostFields
         f={f}

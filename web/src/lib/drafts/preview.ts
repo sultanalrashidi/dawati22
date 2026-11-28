@@ -68,6 +68,8 @@ export async function buildPreviewProps(event: PreviewEvent) {
       hostLineAr: event.hostLineAr,
       coupleFormat: event.coupleFormat,
       closingAr: event.closingAr,
+      personalNoteAr: event.personalNoteAr,
+      type: event.type,
       familiesGreetingAr: event.familiesGreetingAr,
       invitationTextAr: event.invitationTextAr,
       eventDate: event.eventDate.toISOString(),

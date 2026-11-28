@@ -224,6 +224,7 @@ export function readEventForm(
   // eventNameFor; every other occasion still posts a `name` field.
   const name = eventNameFor({
     isWedding: type === EventType.WEDDING,
+    isMilka: type === EventType.ENGAGEMENT,
     couples: couples ?? [],
     typed: text("name"),
   });
@@ -288,6 +289,8 @@ export function readEventForm(
     // Empty means "the default preset" — the renderer falls back to it, so the
     // row does not store a copy that would go stale if the preset changed.
     closingAr: text("closingAr") || null,
+    // The milka card's personal line: a preset, her own words, or none.
+    personalNoteAr: text("personalNoteAr") || null,
     themeId,
     themeVariantId: text("themeVariantId") || null,
     guestManagementMode:

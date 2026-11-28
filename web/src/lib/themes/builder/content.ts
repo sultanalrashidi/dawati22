@@ -65,6 +65,8 @@ export interface InvitationTextFields {
   coupleFormat: CoupleFormatKind;
   /** The closing line; null/empty falls back to `DEFAULT_CLOSING`. */
   closingAr: string | null;
+  /** The milka card's personal line («لحضورك طابع خاص…»); null/empty prints none. */
+  personalNoteAr?: string | null;
 }
 
 /** The three standard-note switches on an event. */
@@ -93,7 +95,7 @@ export const INVITE_VERB = "بدعوتكم لحضور حفل زفاف";
 /** Printed after the couple line, before the date. */
 export const INSHALLAH = "وذلك بمشيئة الله تعالى";
 
-export const CLOSING_PRESETS = ["بحضوركم تكتمل فرحتنا", "دعواتكم لهما بالتوفيق", "نسعد بحضوركم"] as const;
+export const CLOSING_PRESETS = ["بحضوركم تكتمل فرحتنا", "دعواتكم لهما بالتوفيق", "نسعد بحضوركم", "وبحضوركم يتم لنا الفرح والسرور"] as const;
 export type ClosingPreset = (typeof CLOSING_PRESETS)[number];
 export const DEFAULT_CLOSING: ClosingPreset = CLOSING_PRESETS[0];
 
@@ -250,6 +252,46 @@ export function dateLeadFor(date: Date): string {
  */
 export function dateNumericFor(date: Date): string {
   return `${numericDate(HIJRI_NUMERIC, date)}   الموافق   ${numericDate(GREGORIAN_NUMERIC, date)}`;
+}
+
+// ---------------------------------------------------------------------------
+// The milka (عقد القران) card — trial of 2026-11-28, after the owner's samples
+// ---------------------------------------------------------------------------
+
+/**
+ * A milka card names no host: the prelude speaks for the family and ends on
+ * the invitation itself, as both of the owner's sample cards do.
+ */
+export const MILKA_PRELUDE_LINES = [
+  "حيـن تأتـي مناسباتنـا السعيـدة",
+  "نتذكـر من زرع فينا السـرور يومـاً",
+  "بحـروفٍ يملؤهـا الحـبّ والتقديـر",
+  "نتشـرّف بدعوتكـم لحضـور عقـد قـران",
+] as const;
+
+/**
+ * Ready-made personal lines for the foot of the milka card; the customer may
+ * pick one, write her own, or print none (the owner's decision of 2026-11-28).
+ */
+export const PERSONAL_NOTE_PRESETS = [
+  "لحضورك طابع خاص، لذلك خصصنا هذه الدعوة لك فقط",
+  "حضورك يزيد فرحتنا، والدعوة خاصة لشخصك الكريم",
+  "دعوتك شخصية، ونسعد بك وحدك بيننا",
+] as const;
+
+/** «يوم الخميس», for the date cell of the milka card's details strip. */
+export function weekdayLineFor(date: Date): string {
+  return `يوم ${WEEKDAY_FORMATTER.format(date)}`;
+}
+
+/** «30 . 10 . 2025» — the Gregorian date alone, day first in a right-to-left line. */
+export function gregorianNumericFor(date: Date): string {
+  return numericDate(GREGORIAN_NUMERIC, date);
+}
+
+/** «08 . 05 . 1447 هـ» — the Hijri date alone. */
+export function hijriNumericFor(date: Date): string {
+  return `${numericDate(HIJRI_NUMERIC, date)} هـ`;
 }
 
 export const NOTE_NO_PHOTOS = "نرجو عدم التصوير حفاظاً على خصوصية الحفل";
@@ -556,6 +598,13 @@ export function resolveContent(input: InvitationContentInput): ResolvedContent {
     inviteVerbShort: INVITE_VERB,
     dateLead: dateLeadFor(date),
     dateNumeric: dateNumericFor(date),
+    milkaPrelude: MILKA_PRELUDE_LINES.join("\n"),
+    groomStretched: stretchName(groomGivenName(primary)),
+    brideStretched: stretchName(brideGivenName(primary)),
+    weekdayLine: weekdayLineFor(date),
+    dateGregorian: gregorianNumericFor(date),
+    dateHijri: hijriNumericFor(date),
+    personalNote: clean(input.personalNoteAr),
   };
 }
 

@@ -8,7 +8,10 @@ import {
   SAMPLE_CONTENT_INPUT,
   stretchName,
 } from '../src/lib/themes/builder/content';
-import { applyGreetingCard, GREETING_SCENE } from '../src/lib/themes/builder/greeting-card';
+import { applyGreetingCard, applyMilkaCard, GREETING_SCENE, MILKA_SCENE } from '../src/lib/themes/builder/greeting-card';
+import { occasionForEventType, sceneFitsOccasion } from '../src/lib/themes/builder/types';
+import { eventNameFor, isCoupleOccasion } from '../src/lib/events/event-name';
+import { composedShareLine } from '../src/lib/events/share-text';
 import { jasmineReference } from '../src/lib/themes/builder/jasmine-standard';
 import { assertLayoutDoc } from '../src/lib/themes/builder/schema';
 
@@ -98,4 +101,59 @@ test('the card replaces only the greeting screen and survives validation', () =>
   const ids = after.layers.filter(l => l.scene === GREETING_SCENE).map(l => l.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(ids.includes('gc_schedule'));
+});
+
+// --- The milka (عقد قران) card -------------------------------------------
+
+test('the milka card is its own screen right after the wedding card, each for its occasion', () => {
+  const wedding = applyGreetingCard(jasmineReference().layout, 'عروس الياسمين');
+  const after = assertLayoutDoc(applyMilkaCard(wedding, 'عروس الياسمين'));
+  const ids = after.scenes.map(s => s.id);
+  assert.equal(ids[ids.indexOf(GREETING_SCENE) + 1], MILKA_SCENE);
+  assert.equal(after.scenes.find(s => s.id === GREETING_SCENE)?.occasion, 'wedding');
+  assert.equal(after.scenes.find(s => s.id === MILKA_SCENE)?.occasion, 'milka');
+  // Every other screen and layer is untouched.
+  const others = (doc: typeof wedding) => doc.layers.filter(l => l.scene !== MILKA_SCENE);
+  assert.deepEqual(others(after), others(wedding));
+  assert.equal(after.layers.filter(l => l.scene === MILKA_SCENE).length, 8);
+  assert.ok(after.layers.filter(l => l.scene === MILKA_SCENE).every(l => l.id.startsWith('gm_')));
+});
+
+test('applying the milka card twice changes nothing more', () => {
+  const once = applyMilkaCard(applyGreetingCard(jasmineReference().layout));
+  assert.deepEqual(applyMilkaCard(once), once);
+});
+
+test('a guest sees exactly one card: the wedding card for a wedding, the milka card for a عقد قران', () => {
+  const layout = applyMilkaCard(applyGreetingCard(jasmineReference().layout));
+  const shown = (type: string) => layout.scenes.filter(s => sceneFitsOccasion(s, occasionForEventType(type))).map(s => s.id);
+  assert.ok(shown('WEDDING').includes(GREETING_SCENE) && !shown('WEDDING').includes(MILKA_SCENE));
+  assert.ok(shown('ENGAGEMENT').includes(MILKA_SCENE) && !shown('ENGAGEMENT').includes(GREETING_SCENE));
+  // Every screen without an occasion shows for both.
+  assert.equal(shown('WEDDING').length, shown('ENGAGEMENT').length);
+});
+
+test('the milka content: stretched names, the day, both dates and the personal line', () => {
+  const content = resolveContent({ ...base, personalNoteAr: '  لحضورك طابع خاص  ' });
+  assert.equal(content.groomStretched, `فيص${K}ل`);
+  assert.equal(content.brideStretched, `ن${K}ورة`);
+  assert.equal(content.milkaPrelude.split('\n').length, 4);
+  assert.ok(content.milkaPrelude.endsWith('عقـد قـران'));
+  assert.equal(content.personalNote, 'لحضورك طابع خاص');
+  assert.equal(resolveContent(base).personalNote, '');
+  const evening = '2026-11-20T17:00:00.000Z';
+  const dated = resolveContent({ ...base, eventDate: evening });
+  assert.equal(dated.weekdayLine, 'يوم الجمعة');
+  assert.equal(dated.dateGregorian, '20 . 11 . 2026');
+  assert.equal(dated.dateHijri, '10 . 06 . 1448 هـ');
+});
+
+test('a عقد قران is named and shared as one', () => {
+  const couple = { groomNameEn: '', brideNameEn: '', groomNameAr: 'فهد', groomFamilyAr: null, brideNameAr: 'نورة', brideFamilyAr: null };
+  assert.equal(eventNameFor({ isWedding: false, isMilka: true, couples: [couple], typed: '' }), 'عقد قران فهد ونورة');
+  assert.equal(eventNameFor({ isWedding: true, couples: [couple], typed: '' }), 'حفل زفاف فهد ونورة');
+  assert.ok(isCoupleOccasion('ENGAGEMENT') && isCoupleOccasion('WEDDING') && !isCoupleOccasion('GRADUATION'));
+  const source = { ...couple, couples: [couple], groomMotherAr: 'أم عبدالله', brideMotherAr: 'أم سعد' };
+  assert.equal(composedShareLine({ ...source, type: 'ENGAGEMENT' }), 'نتشرّف بدعوتكم لحضور عقد قران فهد و نورة');
+  assert.ok(composedShareLine(source).includes('بدعوتكم لحضور حفل زفاف'));
 });

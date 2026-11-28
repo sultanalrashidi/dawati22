@@ -11,8 +11,9 @@ import {
   EventLockedError,
 } from "@/lib/events/service";
 import { readEventForm } from "@/lib/events/form";
+import { isCoupleOccasion } from "@/lib/events/event-name";
 import { resolveMusicLink } from "@/lib/music/link";
-import { EventType, Role } from "@/generated/prisma/client";
+import { Role } from "@/generated/prisma/client";
 import { isLocale, defaultLocale } from "@/lib/i18n/locales";
 
 export async function createEventAction(locale: string, formData: FormData) {
@@ -32,7 +33,7 @@ export async function createEventAction(locale: string, formData: FormData) {
   // artwork. The UI replaces that form with "coming soon" for anything else,
   // but a <select> is only a value the browser posts, so the rule is enforced
   // here as well or it is not a rule.
-  const supported = !fields || fields.type === EventType.WEDDING;
+  const supported = !fields || isCoupleOccasion(fields.type);
 
   if (!orderId || !fields || !confirmed || !supported) {
     redirect(`/${safeLocale}/events/new?error=validation&orderId=${orderId}`);
@@ -77,7 +78,7 @@ export async function saveOwnedEventDetailsAction(
   if (!fields) return { error: "invalid" };
   // The page pins this with a hidden input, and a hidden input is only a value
   // the browser posts — the same reason createEventAction re-checks it.
-  if (fields.type !== EventType.WEDDING) return { error: "unsupported" };
+  if (!isCoupleOccasion(fields.type)) return { error: "unsupported" };
 
   try {
     await updateOwnedEventDetails(eventId, user.id, fields);

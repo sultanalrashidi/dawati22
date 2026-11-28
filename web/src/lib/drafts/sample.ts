@@ -66,6 +66,7 @@ export const SAMPLE_SCHEDULE: readonly ScheduleItem[] = [
 ];
 
 export const SAMPLE_EVENT_NAME = composeWeddingName([SAMPLE_COUPLE]);
+export const SAMPLE_MILKA_NAME = composeWeddingName([SAMPLE_COUPLE], true);
 
 export const SAMPLE_DAYS_AHEAD = 60;
 /** Riyadh wall-clock time of the sample wedding — weddings here start late. */

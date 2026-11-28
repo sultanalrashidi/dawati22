@@ -5,7 +5,9 @@ import { Dialog } from "@base-ui/react/dialog";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { ThemeConfig } from "@/lib/themes/types";
 import { InvitationView, type BuilderTheme } from "@/components/guest/invitation-view";
-import { DEFAULT_MUSIC_TRACK, SAMPLE_CONTENT_INPUT, noteLines } from "@/lib/themes/builder/content";
+import { DEFAULT_MUSIC_TRACK, PERSONAL_NOTE_PRESETS, SAMPLE_CONTENT_INPUT, noteLines } from "@/lib/themes/builder/content";
+import type { Occasion } from "@/lib/themes/builder/types";
+import { OccasionSwitch } from "@/components/themes/occasion-switch";
 
 const SAMPLE_COUPLE = {
   groomNameEn: "Faisal",
@@ -76,6 +78,20 @@ const SAMPLE_EVENT_NO_QR = {
 
 const SAMPLE_GUEST = { nameAr: "أم فهد", allowedCount: 3 };
 
+/**
+ * What a عقد قران sample changes: its type picks the milka card, which closes
+ * on the line the owner's sample cards use and carries a personal line.
+ */
+const SAMPLE_MILKA = {
+  type: "ENGAGEMENT",
+  closingAr: "وبحضوركم يتم لنا الفرح والسرور",
+  personalNoteAr: PERSONAL_NOTE_PRESETS[0],
+  scheduleItems: [
+    { labelAr: "الحضور", time: "٨:٠٠ م" },
+    { labelAr: "الزفة", time: "١٠:٠٠ م" },
+  ],
+};
+
 export function ThemePreviewDialog({
   variants,
   initialVariantId,
@@ -85,6 +101,9 @@ export function ThemePreviewDialog({
   open,
   onOpenChange,
   hasQr = true,
+  occasion = "wedding",
+  onOccasionChange,
+  occasionLabels,
 }: {
   /** All color variants of this design — a single-item array for a standalone (non-family) theme. */
   variants: Array<{ id: string; config: ThemeConfig; builder?: BuilderTheme }>;
@@ -101,9 +120,16 @@ export function ThemePreviewDialog({
   trigger?: ReactElement;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Wedding or عقد قران: which card the walk-through shows. */
+  occasion?: Occasion;
+  /** Lets the visitor switch occasion without leaving the preview. */
+  onOccasionChange?: (occasion: Occasion) => void;
+  occasionLabels?: Record<Occasion, string>;
 }) {
   const [activeId, setActiveId] = useState(initialVariantId);
   const active = variants.find((v) => v.id === activeId) ?? variants[0];
+  const sample = hasQr ? SAMPLE_EVENT : SAMPLE_EVENT_NO_QR;
+  const event = occasion === "milka" ? { ...sample, ...SAMPLE_MILKA } : sample;
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -136,15 +162,21 @@ export function ThemePreviewDialog({
               <span aria-hidden="true">✕</span>
               {dict.themesGallery.exitPreview}
             </Dialog.Close>
+            {onOccasionChange && occasionLabels && (
+              <div className="fixed inset-x-0 top-16 z-20 flex justify-center px-4 sm:top-4">
+                <OccasionSwitch value={occasion} onChange={onOccasionChange} labels={occasionLabels} tone="dark" />
+              </div>
+            )}
             <InvitationView
-              key={active.id}
+              // A new occasion is a new walk-through: back to the closed envelope.
+              key={`${active.id}-${occasion}`}
               dict={dict}
               theme={active.config}
               // Without this a BUILDER theme previews as the generic legacy
               // invitation: no page background, none of its own artwork.
               builder={active.builder}
               themeCategory={themeCategory}
-              event={hasQr ? SAMPLE_EVENT : SAMPLE_EVENT_NO_QR}
+              event={event}
               guest={SAMPLE_GUEST}
               status="SENT"
               qrDataUrl={null}

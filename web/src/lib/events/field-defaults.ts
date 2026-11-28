@@ -46,6 +46,7 @@ export interface EventFieldSource extends CouplesSource {
   noteShowPass: boolean;
   notesAr: string | null;
   closingAr: string | null;
+  personalNoteAr: string | null;
   themeId: string;
   themeVariantId: string | null;
   guestManagementMode: EventGuestManagementMode;
@@ -97,6 +98,7 @@ export function eventFieldDefaults(
     noteShowPass: event.noteShowPass,
     notesAr: event.notesAr ?? "",
     closingAr: event.closingAr ?? "",
+    personalNoteAr: event.personalNoteAr ?? "",
     themeKey,
     guestManagementMode: event.guestManagementMode,
     rsvpRequired: event.rsvpRequired,

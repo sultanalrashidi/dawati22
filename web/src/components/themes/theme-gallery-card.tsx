@@ -6,6 +6,7 @@ import type { ThemeConfig } from "@/lib/themes/types";
 import type { EnvelopeCutout } from "@/lib/themes/thumbnail";
 import { StartWithDesign } from "@/components/themes/start-with-design";
 import { EnvelopeThumbnail } from "@/components/themes/envelope-thumbnail";
+import type { Occasion } from "@/lib/themes/builder/types";
 
 export interface GalleryVariant {
   id: string;
@@ -43,6 +44,7 @@ export function ThemeGalleryCard({
   onPreview,
   dict,
   locale,
+  occasion = "wedding",
 }: {
   name: string;
   categoryLabel: string;
@@ -54,6 +56,8 @@ export function ThemeGalleryCard({
   onPreview: (variantId: string) => void;
   dict: Dictionary;
   locale: Locale;
+  /** The occasion picked at the top of the gallery; a draft started here is born as it. */
+  occasion?: Occasion;
 }) {
   const shown = variants.find((v) => v.id === shownId) ?? variants[0];
 
@@ -132,6 +136,7 @@ export function ThemeGalleryCard({
             themeVariantId={shown.themeVariantId}
             locale={locale}
             dict={dict}
+            occasion={occasion}
           />
           <button
             type="button"

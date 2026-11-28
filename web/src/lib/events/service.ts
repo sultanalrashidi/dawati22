@@ -336,6 +336,7 @@ function wordingColumns(input: UpdateEventDetailsInput) {
     coupleFormat: input.coupleFormat,
     // Null means "the default preset", resolved at render time.
     closingAr: input.closingAr || null,
+    personalNoteAr: input.personalNoteAr || null,
     noteNoPhotos: input.noteNoPhotos,
     noteNoChildren: input.noteNoChildren,
     noteShowPass: input.noteShowPass,

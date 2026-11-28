@@ -25,6 +25,7 @@ import {
   PALETTE_ROLES,
   ENVELOPE_OPENINGS,
   SCENE_REQUIREMENTS,
+  OCCASIONS,
   SCENE_ROLES,
   type LayoutDoc,
   type SceneDef,
@@ -182,7 +183,7 @@ const scheduleLayerSchema = z.object({
   ...layerCommon,
   type: z.literal("schedule"),
   overflow: z.literal("scroll").optional(),
-  display: z.literal("row").optional(),
+  display: z.enum(["row", "details"]).optional(),
   title: z.string().max(120),
   titleStyle: textStyleSchema,
   timeStyle: textStyleSchema,
@@ -232,6 +233,7 @@ const sceneDefSchema = z.object({
   canvas: sceneCanvasSchema,
   visible: z.boolean(),
   requires: z.enum(SCENE_REQUIREMENTS).nullable(),
+  occasion: z.enum(OCCASIONS).optional(),
 });
 
 const animationSchema = z.object({

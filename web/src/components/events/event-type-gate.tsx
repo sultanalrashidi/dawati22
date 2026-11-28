@@ -40,7 +40,7 @@ export function EventTypeGate({
 }) {
   const [type, setType] = useState(defaultType);
   const f = dict.events.form;
-  const blocked = enabled && type !== "WEDDING";
+  const blocked = enabled && type !== "WEDDING" && type !== "ENGAGEMENT";
 
   return (
     <>

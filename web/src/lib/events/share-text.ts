@@ -31,6 +31,8 @@ export interface ShareTextSource extends Partial<InvitationTextFields> {
   brideNameAr: string | null;
   brideFamilyAr: string | null;
   couples?: readonly (CoupleInput & { sortOrder?: number })[] | null;
+  /** `ENGAGEMENT` is a عقد قران (ملكة), worded as its card is. */
+  type?: string | null;
 }
 
 /**
@@ -79,8 +81,19 @@ export function composedShareLine(event: ShareTextSource): string {
     .map((couple) => flatten(coupleLineFor(couple, event.coupleFormat)))
     .filter(Boolean)
     .join("، ");
+  // A milka card names no host — the family invites as «نتشرّف» — so its
+  // message says what the card says: «نتشرّف بدعوتكم لحضور عقد قران فيصل و نورة».
+  if (event.type === "ENGAGEMENT") {
+    const pairs = couplesOf(event)
+      .map((couple) => [couple.groomNameAr?.trim() || couple.groomNameEn, couple.brideNameAr?.trim() || couple.brideNameEn].filter(Boolean).join(" و "))
+      .filter(Boolean)
+      .join("، ");
+    return [MILKA_INVITE, pairs].filter(Boolean).join(" ");
+  }
   return [flatten(composeHostLine(event)), INVITE_VERB, couples].filter(Boolean).join(" ");
 }
+
+const MILKA_INVITE = "نتشرّف بدعوتكم لحضور عقد قران";
 
 /**
  * What to say for this event in plain text: the composed invitation sentence,

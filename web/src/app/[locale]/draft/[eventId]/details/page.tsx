@@ -83,10 +83,19 @@ export default async function DraftDetailsPage({
         action={saveDraftDetailsAction.bind(null, locale, eventId)}
         className="flex flex-col gap-5"
       >
-        {/* The create form gets this from the event-type picker it is wrapped
-            in; a draft has no picker because it is a wedding by construction
-            (startDraft hard-wires it), and readEventForm requires the field. */}
-        <input type="hidden" name="type" value={draft.type} />
+        {/* A draft is a wedding or a عقد قران (ملكة) — picked in the gallery,
+            and still hers to change here. readEventForm requires the field. */}
+        <fieldset className="flex flex-col gap-2 text-sm">
+          <legend className="mb-2 text-fg-muted">{dict.events.form.occasionLabel}</legend>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            {(["WEDDING", "ENGAGEMENT"] as const).map((type) => (
+              <label key={type} className="flex items-center gap-2">
+                <input type="radio" name="type" value={type} defaultChecked={draft.type === type || (type === "WEDDING" && draft.type !== "ENGAGEMENT")} />
+                {type === "WEDDING" ? dict.events.form.typeWedding : dict.events.form.typeEngagement}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <EventFields
           locale={locale}
           dict={dict}

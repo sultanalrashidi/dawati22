@@ -599,6 +599,8 @@ model Event {
   coupleFormat          CoupleFormat             @default(ALA)
   /// The closing line (الخاتمة), e.g. "بحضوركم تكتمل فرحتنا". Null = the default preset.
   closingAr             String?
+  /// The personal line under the milka card, e.g. "لحضورك طابع خاص…". Null = none.
+  personalNoteAr        String?
   eventDate             DateTime
   locationName          String
   /**

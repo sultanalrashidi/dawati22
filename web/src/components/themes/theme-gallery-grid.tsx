@@ -8,6 +8,8 @@ import type { EnvelopeCutout } from "@/lib/themes/thumbnail";
 import type { BuilderTheme } from "@/components/guest/invitation-view";
 import { ThemeGalleryCard } from "@/components/themes/theme-gallery-card";
 import { ThemePreviewDialog } from "@/components/themes/theme-preview-dialog";
+import { OccasionSwitch } from "@/components/themes/occasion-switch";
+import type { Occasion } from "@/lib/themes/builder/types";
 import { useCarriedChoice } from "@/components/themes/start-with-design";
 import {
   THEME_CATEGORIES,
@@ -77,6 +79,8 @@ export function ThemeGalleryGrid({
   const [sort, setSort] = useState<"default" | "newest" | "popular">("default");
   /** Which colour of a design is on show, once a visitor has touched it. */
   const [shownByFamily, setShownByFamily] = useState<Record<string, string>>({});
+  /** Wedding or عقد قران: what the previews print and what a draft starts as. */
+  const [occasion, setOccasion] = useState<Occasion>("wedding");
 
   const families = useMemo(() => buildFamilies(themes), [themes]);
   // Arabic reads its own digits; English must not be forced into them.
@@ -120,8 +124,13 @@ export function ThemeGalleryGrid({
   const previewFamily = previewId ? families.find((f) => f.members.some((m) => m.id === previewId)) : undefined;
   const g = dict.themesGallery;
 
+  const occasionLabels = { wedding: g.occasionWedding, milka: g.occasionMilka };
+
   return (
     <div className="mt-12">
+      <div className="mb-6 flex justify-center">
+        <OccasionSwitch value={occasion} onChange={setOccasion} labels={occasionLabels} />
+      </div>
       <div className="mx-auto max-w-md">
         <div className="relative">
           <span aria-hidden="true" className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-fg-muted">
@@ -226,6 +235,7 @@ export function ThemeGalleryGrid({
               onPreview={setPreviewId}
               dict={dict}
               locale={locale}
+              occasion={occasion}
             />
           ))}
         </div>
@@ -241,6 +251,9 @@ export function ThemeGalleryGrid({
           // Came from the pricing page having chosen "without a barcode"?
           // Then the walk-through ends on the card that choice buys.
           hasQr={carried.tier !== "NO_QR"}
+          occasion={occasion}
+          onOccasionChange={setOccasion}
+          occasionLabels={occasionLabels}
           open={Boolean(previewMember)}
           onOpenChange={(open) => !open && setPreviewId(null)}
         />

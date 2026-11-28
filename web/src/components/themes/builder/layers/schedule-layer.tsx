@@ -24,6 +24,7 @@ export function ScheduleContent({
   canvas,
   scheduleItems,
   venue,
+  details,
 }: {
   layer: ScheduleLayer;
   typography: TypographyDoc;
@@ -37,10 +38,15 @@ export function ScheduleContent({
   scheduleItems?: ScheduleItem[] | null;
   /** The venue, printed first in the `row` display under a map pin. */
   venue?: string;
+  /** The day, date, place and start time for the `details` display. */
+  details?: EventDetails;
 }) {
   const items = scheduleItems === undefined ? SAMPLE_ITEMS : (scheduleItems ?? []);
   if (layer.display === "row") {
     return <ScheduleRow layer={layer} typography={typography} items={items} venue={venue} />;
+  }
+  if (layer.display === "details") {
+    return <DetailsRow layer={layer} typography={typography} items={items} details={details} />;
   }
 
   const titleCss = textStyleToCss(layer.titleStyle, typography);
@@ -78,7 +84,7 @@ export function ScheduleContent({
   );
 }
 
-type IconKind = "pin" | "door" | "sparkle" | "cup" | "plate" | "clock";
+type IconKind = "pin" | "door" | "sparkle" | "cup" | "plate" | "clock" | "calendar";
 
 /** A line icon for a programme item, guessed from its label. */
 function iconFor(label: string): IconKind {
@@ -97,7 +103,64 @@ const ICON_PATHS: Record<IconKind, string> = {
   // A covered serving dish (cloche) — the classic sign for dinner.
   plate: "M4.5 17a7.5 7.5 0 0 1 15 0z M12 9.5V8 M10.5 8h3 M2.5 19.5h19",
   clock: "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z M12 7.5V12l3 2",
+  calendar: "M4.5 6.5h15v13h-15z M4.5 10.5h15 M8.5 4v4 M15.5 4v4",
 };
+
+/** The day, date, place and start time the `details` display prints. */
+export interface EventDetails {
+  weekday: string;
+  date: string;
+  hijri: string;
+  place: string;
+  region: string;
+  time: string;
+}
+
+/**
+ * The milka card's strip: three cells under line icons, divided by hairlines —
+ * the day and date, the place, then the times (the programme when there is
+ * one, else the start time), as on the owner's sample cards.
+ */
+function DetailsRow({
+  layer,
+  typography,
+  items,
+  details,
+}: {
+  layer: ScheduleLayer;
+  typography: TypographyDoc;
+  items: ScheduleItem[];
+  details?: EventDetails;
+}) {
+  const timeCss = textStyleToCss(layer.timeStyle, typography);
+  const labelCss = textStyleToCss(layer.labelStyle, typography);
+  if (!details) return null;
+  const times = items.length > 0
+    // No-break spaces keep «9:00 م» whole and on the line of its label's last
+    // word, so a long label («استقبال الضيوف») wraps before its time, not inside it.
+    ? items.slice(0, 3).map((item) => `${item.labelAr} ${toWesternDigits(item.time).replace(/ /g, " ")}`)
+    : [toWesternDigits(details.time)];
+  // The day and the place lead with a soft line over a firm one; every time
+  // line is firm, so a programme of three reads as one list.
+  const cells: { icon: IconKind; lines: string[]; firm?: boolean }[] = [
+    { icon: "calendar", lines: [details.weekday, details.date, details.hijri].filter(Boolean) },
+    { icon: "pin", lines: [details.place, details.region].filter(Boolean) },
+    { icon: "clock", lines: times, firm: true },
+  ];
+  return (
+    <div dir="rtl" className="flex h-full w-full items-stretch justify-center">
+      {cells.map((cell, index) => (
+        <div key={cell.icon} className="flex min-w-0 flex-1 flex-col items-center justify-start text-center"
+          style={{ borderInlineStart: index > 0 ? `1px solid ${String(timeCss.color)}` : undefined, paddingInline: scaled(4), gap: scaled(3) }}>
+          <span style={{ color: timeCss.color, opacity: 0.85 }}><LineIcon kind={cell.icon} size={scaled(18)} /></span>
+          {cell.lines.map((line, i) => (
+            <span key={i} className={cell.icon === "calendar" ? "whitespace-nowrap" : "max-w-full break-words"} style={{ ...(i === 0 && !cell.firm ? labelCss : timeCss), lineHeight: 1.3 }}>{line}</span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function LineIcon({ kind, size }: { kind: IconKind; size: string }) {
   return (

@@ -1,6 +1,14 @@
 import type { CoupleInput } from "@/lib/themes/builder/content";
 
 /**
+ * The occasions the product delivers: a wedding and a عقد قران (ملكة) — the
+ * `ENGAGEMENT` type. Both ask for a groom and a bride and use the same designs.
+ */
+export function isCoupleOccasion(type: string | null | undefined): boolean {
+  return type === "WEDDING" || type === "ENGAGEMENT";
+}
+
+/**
  * The event's own name, composed from the primary couple — groom first, as
  * everywhere the two are printed together.
  *
@@ -12,12 +20,13 @@ import type { CoupleInput } from "@/lib/themes/builder/content";
  * script (the English name standing in for a missing Arabic one): "وNoura"
  * would glue a right-to-left letter onto a left-to-right word.
  */
-export function composeWeddingName(couples: readonly CoupleInput[]): string {
+export function composeWeddingName(couples: readonly CoupleInput[], milka = false): string {
   const [couple] = couples;
   const groom = couple.groomNameAr?.trim() || couple.groomNameEn.trim();
   const bride = couple.brideNameAr?.trim() || couple.brideNameEn.trim();
   const and = /^\p{Script=Arabic}/u.test(bride) ? "و" : "و ";
-  return `حفل زفاف ${groom} ${and}${bride}`;
+  // A عقد قران (ملكة) is named for what it is: «عقد قران فهد ونورة».
+  return `${milka ? "عقد قران" : "حفل زفاف"} ${groom} ${and}${bride}`;
 }
 
 /**
@@ -37,13 +46,16 @@ export function composeWeddingName(couples: readonly CoupleInput[]): string {
  */
 export function eventNameFor({
   isWedding,
+  isMilka = false,
   couples,
   typed,
 }: {
   isWedding: boolean;
+  /** A عقد قران (ملكة) is a couple's occasion too, named after them the same way. */
+  isMilka?: boolean;
   couples: readonly CoupleInput[];
   typed: string;
 }): string {
-  if (isWedding && couples.length > 0) return composeWeddingName(couples);
+  if ((isWedding || isMilka) && couples.length > 0) return composeWeddingName(couples, isMilka);
   return typed;
 }

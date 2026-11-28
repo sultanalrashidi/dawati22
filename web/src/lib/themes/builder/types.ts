@@ -282,6 +282,14 @@ export const CONTENT_FIELDS = [
   "secondName",
   "dateLead",
   "dateNumeric",
+  // --- The milka (عقد القران) card ---
+  "milkaPrelude",
+  "groomStretched",
+  "brideStretched",
+  "weekdayLine",
+  "dateGregorian",
+  "dateHijri",
+  "personalNote",
 ] as const;
 export type ContentField = (typeof CONTENT_FIELDS)[number];
 
@@ -321,6 +329,13 @@ export const CONTENT_FIELD_LABELS_AR: Record<ContentField, string> = {
   secondName: "الاسم الثاني",
   dateLead: "وذلك بمشيئة الله مساء يوم …",
   dateNumeric: "التاريخ بالأرقام (هجري الموافق ميلادي)",
+  milkaPrelude: "مقدمة الملكة (… نتشرف بدعوتكم لحضور عقد قران)",
+  groomStretched: "اسم العريس ممطوط",
+  brideStretched: "اسم العروس ممطوط",
+  weekdayLine: "يوم … (اسم اليوم)",
+  dateGregorian: "التاريخ الميلادي بالأرقام",
+  dateHijri: "التاريخ الهجري بالأرقام",
+  personalNote: "السطر الشخصي (لحضورك طابع خاص…)",
 };
 
 // ---------------------------------------------------------------------------
@@ -487,7 +502,7 @@ export interface ScheduleLayer extends LayerCommon {
    * rules, with the venue first — the strip at the foot of the owner's
    * reference card. Absent keeps the stacked timeline.
    */
-  display?: "row";
+  display?: "row" | "details";
   title: string;
   titleStyle: TextStyle;
   timeStyle: TextStyle;
@@ -572,6 +587,25 @@ export interface SceneDef {
   visible: boolean;
   /** Skip the scene when the event carries none of this data. */
   requires: SceneRequirement | null;
+  /**
+   * Show the scene only for this occasion: the wedding card for a wedding,
+   * the milka card for a عقد قران. Absent shows it for every occasion.
+   */
+  occasion?: Occasion;
+}
+
+/** The occasions a design can tell apart. ENGAGEMENT events are the milka. */
+export const OCCASIONS = ["wedding", "milka"] as const;
+export type Occasion = (typeof OCCASIONS)[number];
+
+/** Which occasion an event of this type is — `ENGAGEMENT` is the عقد قران (ملكة). */
+export function occasionForEventType(type: string | null | undefined): Occasion {
+  return type === "ENGAGEMENT" ? "milka" : "wedding";
+}
+
+/** Whether a scene belongs to this occasion's invitation. */
+export function sceneFitsOccasion(scene: Pick<SceneDef, "occasion">, occasion: Occasion): boolean {
+  return !scene.occasion || scene.occasion === occasion;
 }
 
 /**

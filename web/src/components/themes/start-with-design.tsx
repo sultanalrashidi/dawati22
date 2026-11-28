@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/locales";
 import { startDraftAction } from "@/lib/drafts/actions";
+import type { Occasion } from "@/lib/themes/builder/types";
 
 const subscribeNever = () => () => {};
 
@@ -46,18 +47,22 @@ export function StartWithDesign({
   locale,
   dict,
   variant = "primary",
+  occasion = "wedding",
 }: {
   themeId: string;
   themeVariantId: string | null;
   locale: Locale;
   dict: Dictionary;
   variant?: "primary" | "onDark";
+  /** The occasion picked at the top of the gallery — the draft is born as it. */
+  occasion?: Occasion;
 }) {
   const intent = useCarriedChoice();
   return (
     <form action={startDraftAction} className="contents">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="themeId" value={themeId} />
+      <input type="hidden" name="occasion" value={occasion} />
       {themeVariantId && <input type="hidden" name="themeVariantId" value={themeVariantId} />}
       {intent.tier && <input type="hidden" name="intendedTier" value={intent.tier} />}
       {intent.count != null && <input type="hidden" name="intendedCount" value={intent.count} />}

@@ -376,7 +376,7 @@
       "orderLabel": "Plan in use",
       "typeLabel": "Event type",
       "typeWedding": "Wedding",
-      "typeEngagement": "Engagement",
+      "typeEngagement": "Marriage contract (Milka)",
       "typeGraduation": "Graduation",
       "typeBirthday": "Birthday",
       "typeAnniversary": "Anniversary",
@@ -452,6 +452,11 @@
       "closingLabel": "Closing line",
       "closingPresetLabel": "Ready-made phrase",
       "closingHint": "Pick a ready-made phrase or edit it as you like — the text shown here is what prints.",
+      "personalNoteLabel": "A personal line for the guest (on a milka card)",
+      "personalNoteNone": "None",
+      "personalNoteCustom": "Write my own",
+      "personalNoteHint": "Printed at the foot of the card.",
+      "occasionLabel": "Occasion",
       "themeLabel": "Theme",
       "themeHint": "Tap a design to choose it, and a colour dot to change its colour.",
       "themeSelectedBadge": "Selected",
@@ -476,7 +481,7 @@
       "comingSoonAction": "Back to a wedding invitation",
       "comingSoonWhatsapp": "Interested in this occasion? Message us",
       "comingSoonMessage": "Hi, I’d like an invitation for an occasion other than a wedding",
-      "weddingOnly": "Weddings only for now — other occasions coming soon."
+      "weddingOnly": "Weddings and marriage contracts (milka) only for now — other occasions coming soon."
     },
     "detail": {
       "guests": "Guests",
@@ -811,7 +816,7 @@
     "confirmDeleteFont": "Remove this font from the library?",
     "themeOccasion": {
       "WEDDING": "Wedding",
-      "ENGAGEMENT": "Engagement",
+      "ENGAGEMENT": "Marriage contract (Milka)",
       "BIRTHDAY": "Birthday",
       "BACHELORETTE": "Bachelorette"
     },
@@ -1214,6 +1219,8 @@
   },
   "themesGallery": {
     "heading": "Choose your invitation design",
+    "occasionWedding": "Wedding",
+    "occasionMilka": "Marriage contract (Milka)",
     "subheading": "Find the design that suits your wedding",
     "searchPlaceholder": "Search for a design...",
     "categoryAll": "All",

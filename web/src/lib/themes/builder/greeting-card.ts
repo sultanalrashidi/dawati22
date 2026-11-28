@@ -10,7 +10,7 @@
  * other screen keep their layers exactly as they are.
  */
 
-import type { ContentField, LayoutDoc, Layer, ScheduleLayer, TextLayer, TextStyle, Transform } from "@/lib/themes/builder/types";
+import type { ContentField, LayoutDoc, Layer, SceneDef, ScheduleLayer, TextLayer, TextStyle, Transform } from "@/lib/themes/builder/types";
 
 export const GREETING_SCENE = "greeting";
 
@@ -81,13 +81,58 @@ export function greetingCardLayers(): Layer[] {
 }
 
 /**
+ * The milka (عقد القران) card, after the owner's two sample cards: no host
+ * line — the four-line prelude ends on the invitation itself — the couple
+ * side by side round a faint «و», «وذلك بمشيئة الله تعالى», the day/place/time
+ * strip, and the closing in Ruqaa. Drawn for the same standard frame, so each
+ * design's frame fits it exactly as it fits the wedding card.
+ */
+export function milkaCardLayers(): Layer[] {
+  z = 0;
+  const details: ScheduleLayer = {
+    id: "gc_details",
+    name: "اليوم والمكان والوقت",
+    scene: GREETING_SCENE,
+    z: 20,
+    visible: true,
+    locked: false,
+    base: box(50, 58.5, 90, 13),
+    type: "schedule",
+    display: "details",
+    title: "",
+    titleStyle: style({}),
+    timeStyle: style({ fontSize: 13, fontWeight: 600, color: "@fg" }),
+    labelStyle: style({ fontSize: 13, fontWeight: 500, color: "@fgMuted" }),
+    rowGap: 0,
+  };
+  const layers = [
+    text("prelude", "مقدمة الملكة", box(50, 14, 82, 19), { fontSize: 14.5, lineHeight: 2, color: "@fgMuted" }, { fields: ["milkaPrelude"] }),
+    text("and", "و", box(50, 34.5, 18, 15, 0.45), { font: RUQAA, fontSize: 84, fontWeight: 700, color: "@accent", lineHeight: 1 }, { text: "و" }),
+    text("groom", "اسم العريس", box(71, 35, 38, 9), { font: "Amiri", fontSize: 38, fontWeight: 700, lineHeight: 1.2 }, { fields: ["groomStretched"] }),
+    text("bride", "اسم العروس", box(29, 35, 38, 9), { font: "Amiri", fontSize: 38, fontWeight: 700, lineHeight: 1.2 }, { fields: ["brideStretched"] }),
+    text("inshallah", "وذلك بمشيئة الله تعالى", box(50, 46, 76, 4), { fontSize: 15 }, { fields: ["inshallah"] }),
+    details,
+    text("closing", "الخاتمة", box(50, 70.5, 80, 6.5), { font: RUQAA, fontSize: 25, fontWeight: 400, lineHeight: 1.3 }, { fields: ["closing"] }),
+    // Her own line, or a ready-made one — empty prints nothing.
+    text("personal", "السطر الشخصي", box(50, 77, 80, 5), { fontSize: 12.5, lineHeight: 1.6, color: "@fgMuted" }, { fields: ["personalNote"] }),
+  ];
+  // Its own screen, its own ids: a design carries both cards side by side.
+  return layers.map((layer) => ({ ...layer, id: layer.id.replace(/^gc_/, "gm_"), scene: MILKA_SCENE }));
+}
+
+/** The milka card's screen, shown in place of the wedding card for a عقد قران. */
+export const MILKA_SCENE = "greetingMilka";
+
+
+
+/**
  * Per-design nudges, by the design's Arabic name: a layer id (without `gc_`)
  * → the parts of its box that differ from the standard card. The art differs
  * from design to design (عروس الياسمين's bride stands in the lower left), so
  * the same text has to step round it.
  */
 const DESIGN_NUDGES: Record<string, Record<string, Partial<ReturnType<typeof box>>>> = {
-  "عروس الياسمين": { schedule: { x: 57, width: 68 }, closing: { x: 62, width: 56 } },
+  "عروس الياسمين": { schedule: { x: 57, width: 68 }, details: { x: 57, y: 56.5, width: 80 }, closing: { x: 62, width: 56 }, personal: { x: 62, width: 56, height: 7 } },
 };
 
 /**
@@ -137,16 +182,16 @@ function fitStyle(style: TextStyle, scale: number): TextStyle {
   return scale >= 1 ? style : { ...style, fontSize: Math.round(style.fontSize * scale * 10) / 10 };
 }
 
-/** The layout with its `greeting` scene's layers replaced by the new card. */
-export function applyGreetingCard(layout: LayoutDoc, design?: string): LayoutDoc {
+/** A card's layers fitted into one design's frame, with its nudges applied. */
+function fitCard(layers: Layer[], design?: string): Layer[] {
   const nudges = (design && DESIGN_NUDGES[design]) || {};
   const frame = (design && DESIGN_FRAMES[design]) || STANDARD_FRAME;
   const scale = Math.min(
     (frame.bottom - frame.top) / (STANDARD_FRAME.bottom - STANDARD_FRAME.top),
     frame.width / STANDARD_FRAME.width,
   );
-  const card = greetingCardLayers().map((layer): Layer => {
-    const nudge = nudges[layer.id.replace(/^gc_/, "")];
+  return layers.map((layer): Layer => {
+    const nudge = nudges[layer.id.replace(/^g[cm]_/, "")];
     const base = fitBox({ ...layer.base, ...nudge }, frame);
     if (layer.type === "text") return { ...layer, base, style: fitStyle(layer.style, scale) };
     if (layer.type === "schedule") {
@@ -154,8 +199,32 @@ export function applyGreetingCard(layout: LayoutDoc, design?: string): LayoutDoc
     }
     return { ...layer, base };
   });
+}
+
+/** The layout with its `greeting` scene's layers replaced by the new card. */
+export function applyGreetingCard(layout: LayoutDoc, design?: string): LayoutDoc {
   return {
     ...layout,
-    layers: [...layout.layers.filter((layer) => layer.scene !== GREETING_SCENE), ...card],
+    layers: [...layout.layers.filter((layer) => layer.scene !== GREETING_SCENE), ...fitCard(greetingCardLayers(), design)],
+  };
+}
+
+/**
+ * The layout with the milka card added as its own screen, right after the
+ * wedding card: the wedding card is marked for weddings and the milka card
+ * for a عقد قران, so each guest sees exactly one of them. Running it again
+ * replaces the milka card rather than adding a second.
+ */
+export function applyMilkaCard(layout: LayoutDoc, design?: string): LayoutDoc {
+  const greeting = layout.scenes.find((scene) => scene.id === GREETING_SCENE);
+  if (!greeting) throw new Error(`${design ?? "design"}: no greeting screen to pair the milka card with`);
+  const milka: SceneDef = { ...greeting, id: MILKA_SCENE, name: "بطاقة عقد القران", occasion: "milka" };
+  const scenes = layout.scenes
+    .filter((scene) => scene.id !== MILKA_SCENE)
+    .flatMap((scene) => (scene.id === GREETING_SCENE ? [{ ...scene, occasion: "wedding" as const }, milka] : [scene]));
+  return {
+    ...layout,
+    scenes,
+    layers: [...layout.layers.filter((layer) => layer.scene !== MILKA_SCENE), ...fitCard(milkaCardLayers(), design)],
   };
 }

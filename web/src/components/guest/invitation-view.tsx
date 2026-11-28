@@ -46,6 +46,9 @@ import {
   type SceneDef,
   type SceneId,
   type SceneRequirement,
+  type Occasion,
+  occasionForEventType,
+  sceneFitsOccasion,
   type TypographyDoc,
   type VariantPalette,
 } from "@/lib/themes/builder/types";
@@ -161,6 +164,13 @@ interface Props {
     familiesGreetingAr?: string | null;
     /** Optional extra text under the composed invitation line; "" when none. */
     invitationTextAr: string;
+    /**
+     * The event's type. `ENGAGEMENT` is the عقد قران (ملكة): it shows the
+     * design's milka card instead of the wedding card. Absent reads as a wedding.
+     */
+    type?: string | null;
+    /** The milka card's personal line; null or "" prints nothing. */
+    personalNoteAr?: string | null;
     eventDate: string;
     locationName: string;
     regionName?: string | null;
@@ -541,9 +551,14 @@ interface StageData {
  * the map, is what stops a skipped scene from leaving an empty scroll-snap slot
  * for the guest to swipe past.
  */
-function visibleFlowScenes(layout: LayoutDoc, has: Record<SceneRequirement, boolean>): SceneDef[] {
+function visibleFlowScenes(layout: LayoutDoc, has: Record<SceneRequirement, boolean>, occasion: Occasion): SceneDef[] {
   return layout.scenes.filter(
-    (scene) => scene.role === "flow" && scene.visible && (scene.requires === null || has[scene.requires]),
+    (scene) =>
+      scene.role === "flow" &&
+      scene.visible &&
+      (scene.requires === null || has[scene.requires]) &&
+      // A wedding shows the wedding card, a عقد قران the milka card.
+      sceneFitsOccasion(scene, occasion),
   );
 }
 
@@ -741,6 +756,7 @@ function InvitationScreens({
             hostLineAr: event.hostLineAr ?? null,
             coupleFormat: event.coupleFormat,
             closingAr: event.closingAr ?? null,
+            personalNoteAr: event.personalNoteAr ?? null,
             familiesGreetingAr: event.familiesGreetingAr ?? null,
             invitationTextAr: event.invitationTextAr,
             eventDate: event.eventDate,
@@ -1246,7 +1262,7 @@ function InvitationScreens({
         notes: hasNotes,
         map: Boolean(event.mapUrl),
         music: Boolean(event.musicYoutubeId),
-      })
+      }, occasionForEventType(event.type))
     : [];
   // Scenes holding a USABLE RSVP block. `visible` alone is not enough: a block
   // shrunk to nothing, dragged off the stage or faded out is invisible to the

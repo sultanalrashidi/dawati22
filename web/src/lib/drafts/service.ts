@@ -15,15 +15,18 @@ import {
   EventError,
   assertThemeSelectable,
   coupleRows,
+  couplesFor,
   primaryCoupleColumns,
 } from "@/lib/events/service";
 import { getSessionUser } from "@/lib/auth/session";
 import { PAYABLE_ORDER_STATUSES } from "@/lib/orders/status";
 import { DEFAULT_MUSIC_TRACK } from "@/lib/themes/builder/content";
+import { composeWeddingName } from "@/lib/events/event-name";
 import {
   SAMPLE_BRIDE_MOTHER,
   SAMPLE_COUPLE,
   SAMPLE_EVENT_NAME,
+  SAMPLE_MILKA_NAME,
   SAMPLE_GROOM_MOTHER,
   SAMPLE_REGION,
   SAMPLE_SCHEDULE,
@@ -95,6 +98,8 @@ export interface StartDraftInput {
   /** What she picked on /plans before designing, if she came that way. */
   intendedTier?: InvitationTier | null;
   intendedCount?: number | null;
+  /** The occasion picked at the top of the gallery: a wedding unless she chose عقد قران. */
+  type?: typeof EventType.WEDDING | typeof EventType.ENGAGEMENT;
 }
 
 /**
@@ -122,13 +127,26 @@ export async function startDraft(input: StartDraftInput): Promise<string> {
     themeVariantId: string | null;
     intendedTier?: InvitationTier;
     intendedCount?: number;
+    type?: EventType;
+    name?: string;
   } = { themeId: input.themeId, themeVariantId: input.themeVariantId };
+  // Picking an occasion in the gallery re-points a draft's occasion too — and
+  // its name, which a draft never asks for and always composes after the couple.
+  if (input.type) design.type = input.type;
   if (input.intendedTier) design.intendedTier = input.intendedTier;
   if (input.intendedCount) design.intendedCount = input.intendedCount;
 
   // The draft this BROWSER is working on, if it is still hers to change.
   const existing = await findResumableDraft(ownerId);
   if (existing) {
+    if (input.type) {
+      const row = await prisma.event.findUnique({
+        where: { id: existing.id },
+        include: { couples: { orderBy: { sortOrder: "asc" } } },
+      });
+      const couples = row ? couplesFor(row) : [];
+      if (couples.length > 0) design.name = composeWeddingName(couples, input.type === EventType.ENGAGEMENT);
+    }
     const repointed = await prisma.event.updateMany({
       // `orderId: null` again: she may have paid in another tab since the page
       // she is clicking from was rendered, and an activated event must never
@@ -159,12 +177,12 @@ export async function startDraft(input: StartDraftInput): Promise<string> {
       ownerId,
       orderId: null,
       draftTokenHash,
-      type: EventType.WEDDING,
+      type: input.type ?? EventType.WEDDING,
       // Born complete — see lib/drafts/sample.ts. Every column the details
       // form edits is written here so the first preview shows every screen
       // the finished invitation will have, and the edit page opens with
       // nothing blank.
-      name: SAMPLE_EVENT_NAME,
+      name: input.type === EventType.ENGAGEMENT ? SAMPLE_MILKA_NAME : SAMPLE_EVENT_NAME,
       ...primaryCoupleColumns([SAMPLE_COUPLE]),
       couples: { create: coupleRows([SAMPLE_COUPLE]) },
       openingKind: InvitationOpening.VERSE,

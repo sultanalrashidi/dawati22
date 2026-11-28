@@ -145,6 +145,8 @@ export default async function GuestInvitationPage({ params }: PageProps<"/i/[tok
           hostLineAr: invitation.event.hostLineAr,
           coupleFormat: invitation.event.coupleFormat,
           closingAr: invitation.event.closingAr,
+          personalNoteAr: invitation.event.personalNoteAr,
+          type: invitation.event.type,
           familiesGreetingAr: invitation.event.familiesGreetingAr,
           invitationTextAr: invitation.event.invitationTextAr,
           eventDate: invitation.event.eventDate.toISOString(),

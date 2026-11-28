@@ -376,7 +376,7 @@
       "orderLabel": "الباقة المستخدمة",
       "typeLabel": "نوع المناسبة",
       "typeWedding": "زفاف",
-      "typeEngagement": "خطوبة",
+      "typeEngagement": "عقد قران (ملكة)",
       "typeGraduation": "تخرج",
       "typeBirthday": "عيد ميلاد",
       "typeAnniversary": "ذكرى سنوية",
@@ -452,6 +452,11 @@
       "closingLabel": "الخاتمة",
       "closingPresetLabel": "عبارة جاهزة",
       "closingHint": "اختر عبارة جاهزة أو عدّلها كما تحب — النص الظاهر هنا هو ما يُطبع.",
+      "personalNoteLabel": "سطر خاص للمدعوة (يظهر في دعوة عقد القران)",
+      "personalNoteNone": "بدون",
+      "personalNoteCustom": "أكتب بنفسي",
+      "personalNoteHint": "يظهر أسفل البطاقة، مثل: لحضورك طابع خاص…",
+      "occasionLabel": "نوع المناسبة",
       "themeLabel": "التصميم",
       "themeHint": "اضغط على التصميم لاختياره، وعلى الدائرة الملوّنة لتغيير لونه.",
       "themeSelectedBadge": "المختار",
@@ -476,7 +481,7 @@
       "comingSoonAction": "ارجع لدعوة زفاف",
       "comingSoonWhatsapp": "تهمك هذي المناسبة؟ راسلنا",
       "comingSoonMessage": "مرحبًا، أبي دعوة لمناسبة غير الزفاف",
-      "weddingOnly": "حالياً الزفاف فقط — باقي المناسبات قريباً."
+      "weddingOnly": "حالياً الزفاف وعقد القران (الملكة) فقط — باقي المناسبات قريباً."
     },
     "detail": {
       "guests": "المدعوون",
@@ -811,7 +816,7 @@
     "confirmDeleteFont": "حذف هذا الخط من المكتبة؟",
     "themeOccasion": {
       "WEDDING": "زواج",
-      "ENGAGEMENT": "خطوبة",
+      "ENGAGEMENT": "عقد قران (ملكة)",
       "BIRTHDAY": "عيد ميلاد",
       "BACHELORETTE": "توديع عزوبية"
     },
@@ -1214,7 +1219,9 @@
   },
   "themesGallery": {
     "heading": "اختر تصميم دعوتك",
-    "subheading": "اكتشف التصميم الذي يليق بزفافك",
+    "occasionWedding": "زفاف",
+    "occasionMilka": "عقد قران (ملكة)",
+    "subheading": "اكتشف التصميم الذي يليق بمناسبتك",
     "searchPlaceholder": "ابحث عن تصميم...",
     "categoryAll": "الكل",
     "categoryLuxury": "فاخر",

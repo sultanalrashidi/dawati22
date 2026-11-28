@@ -504,6 +504,7 @@ function LayerContent({
           canvas={canvas}
           scheduleItems={scheduleItems}
           venue={content.locationName}
+          details={{ weekday: content.weekdayLine, date: content.dateGregorian, hijri: content.dateHijri, place: content.locationName, region: content.regionName, time: content.eventTime }}
         />
       );
     case "notes":

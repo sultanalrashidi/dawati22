@@ -2,9 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { InvitationTier } from "@/generated/prisma/client";
+import { EventType, InvitationTier } from "@/generated/prisma/client";
 import { isValidInvitationCount } from "@/lib/orders/pricing";
 import { readEventForm } from "@/lib/events/form";
+import { isCoupleOccasion } from "@/lib/events/event-name";
 import { resolveMusicLink } from "@/lib/music/link";
 import { EventError, updateDraftDetails } from "@/lib/events/service";
 import { getSessionUser } from "@/lib/auth/session";
@@ -43,7 +44,9 @@ export async function startDraftAction(formData: FormData): Promise<void> {
 
   let draftId: string;
   try {
-    draftId = await startDraft({ themeId, themeVariantId, ...readIntent(formData) });
+    // The occasion switch at the top of the gallery: a wedding unless she chose عقد قران.
+    const type = formData.get("occasion") === "milka" ? EventType.ENGAGEMENT : EventType.WEDDING;
+    draftId = await startDraft({ themeId, themeVariantId, type, ...readIntent(formData) });
   } catch (err) {
     if (err instanceof DraftRateLimitError) redirect(`/${locale}/themes?error=rate`);
     if (err instanceof EventError) redirect(`/${locale}/themes?error=theme`);
@@ -77,7 +80,8 @@ export async function saveDraftDetailsAction(
   const values = readEventForm(formData, {
     musicTrack: music.ok ? music.track : draft.musicYoutubeId,
   });
-  if (!values) redirect(`/${locale}/draft/${eventId}/details?error=validation`);
+  // A draft is a wedding or a عقد قران; a hand-posted other type is refused.
+  if (!values || !isCoupleOccasion(values.type)) redirect(`/${locale}/draft/${eventId}/details?error=validation`);
 
   await claimDraft(eventId);
   // The published retention rule is "30 days from the last edit", and for an

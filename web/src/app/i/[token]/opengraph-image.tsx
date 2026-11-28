@@ -14,6 +14,8 @@ const FALLBACK_PALETTE = { bg: "#14110d", surface: "#1e1912", fg: "#f3ede3", fgM
 
 /** The line over the names. Arabic, like the invitation and everything else on the card. */
 const HEADING = "دعوة زفاف";
+/** The same line for a عقد قران (ملكة) — the `ENGAGEMENT` type. */
+const MILKA_HEADING = "دعوة عقد قران";
 
 /**
  * The one face the whole card is set in. Chosen by rendering, not taste:
@@ -159,7 +161,7 @@ export default async function Image({ params }: { params: Promise<{ token: strin
   // The couple and the date exactly as the page's description gives them —
   // see lib/invitations/link-preview.ts.
   const preview = invitation ? linkPreviewText(invitation) : { names: "", dateLines: [] };
-  const heading = rtlPieces(HEADING);
+  const heading = rtlPieces(invitation?.event.type === "ENGAGEMENT" ? MILKA_HEADING : HEADING);
   const names = rtlPieces(preview.names || "دعوتي");
   const dateLines = preview.dateLines.map(rtlPieces);
 

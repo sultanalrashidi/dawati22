@@ -173,6 +173,13 @@ export function ScenesPanel({
                       {REQUIREMENT_LABELS[scene.requires]}
                     </span>
                   )}
+                  {/* The wedding card and the milka card sit side by side;
+                      each guest sees only her occasion's. */}
+                  {scene.occasion && (
+                    <span className="shrink-0 rounded-full border border-border px-1.5 text-[10px] text-fg-muted">
+                      {scene.occasion === "milka" ? "عقد قران فقط" : "زفاف فقط"}
+                    </span>
+                  )}
                 </button>
 
                 {/* Only flow scenes move, and only past other flow scenes:

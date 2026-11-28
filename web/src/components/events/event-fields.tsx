@@ -9,6 +9,7 @@ import {
   type InvitationOpeningKind,
 } from "@/lib/themes/builder/content";
 import { ClosingField } from "@/components/events/closing-field";
+import { PersonalNoteField } from "@/components/events/personal-note-field";
 import { CouplesFields, type CoupleValues } from "@/components/events/couples-fields";
 import { HostFields } from "@/components/events/host-fields";
 import { ThemePicker, type ThemeOption } from "@/components/events/theme-picker";
@@ -66,6 +67,8 @@ export interface EventFieldDefaults {
   notesAr: string;
   /** "" when the event has no closing of its own — the field then shows the default preset. */
   closingAr: string;
+  /** "" when the milka card carries no personal line. */
+  personalNoteAr?: string;
   /** `themeId` or `themeId:variantId` — see themeOptionKey(). */
   themeKey: string;
   guestManagementMode: string;
@@ -240,6 +243,7 @@ export function EventFields({
       </div>
 
       <ClosingField f={f} defaultValue={defaults?.closingAr} />
+      <PersonalNoteField f={f} defaultValue={defaults?.personalNoteAr} defaultType={defaults?.type} />
 
       <div className="flex flex-col gap-2 text-sm">
         <label className="flex flex-col gap-1.5">

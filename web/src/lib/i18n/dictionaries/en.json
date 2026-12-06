@@ -83,7 +83,7 @@
   "home": {
     "heroKicker": "Refined digital invitations",
     "heroTitle": "Let your invitation be the first thing that impresses them",
-    "heroSubtitle": "Design your wedding invitation in minutes: an elegant envelope that opens, music, a countdown, the evening’s agenda and one-tap RSVP — then send each guest their own link on WhatsApp.",
+    "heroSubtitle": "Design your wedding or milka invitation in minutes: an elegant envelope that opens, music, a countdown, the evening’s agenda and one-tap RSVP — then send each guest their own link on WhatsApp.",
     "ctaStart": "Design your invitation",
     "ctaThemes": "See a live sample",
     "ctaPlans": "View pricing",
@@ -140,7 +140,7 @@
     "ctaBody": "Choose your design, fill in your event details, and share it with your guests the same day.",
     "ctaWhatsapp": "Message us on WhatsApp",
     "ctaWhatsappMessage": "Hi, I have a question about Dawati",
-    "footerTagline": "Refined digital wedding invitations — designed in minutes, lived moment by moment.",
+    "footerTagline": "Refined digital wedding and milka invitations — designed in minutes, lived moment by moment.",
     "footerSite": "Site",
     "footerAccount": "Account",
     "footerContact": "Contact",
@@ -162,7 +162,18 @@
     "faq6A": "Yes, for free. In your invitation details choose “Ask the Dawati team to manage them”, then after activation add your guests' names and numbers and message us on WhatsApp — our team sends the invitations for you.",
     "footerLegal": "Legal",
     "ctaStartFree": "See the designs and try one free",
-    "ctaStartFreeNote": "Design it and see it before you pay — no account, no card."
+    "ctaStartFreeNote": "Design it and see it before you pay — no account, no card.",
+    "occasionsKicker": "Your occasion",
+    "occasionsTitle": "Wedding or milka… each with its own card",
+    "occasionsSubtitle": "The same designs at the same price. Pick your occasion at the top of the designs page and the card’s wording follows it.",
+    "occasionWeddingTitle": "Wedding",
+    "occasionWeddingBody": "The host leads the card, then the couple’s names, the date on one line and the programme with icons.",
+    "occasionWeddingLink": "See wedding designs",
+    "occasionMilkaTitle": "Milka (marriage contract)",
+    "occasionMilkaBody": "A milka prelude, the date in Hijri and Gregorian, and a line for your guest — pick one of ours or write your own.",
+    "occasionMilkaLink": "See milka designs",
+    "faq7Q": "Do you make milka (marriage contract) invitations?",
+    "faq7A": "Yes. Every design comes in two versions — wedding and milka — at the same price. Choose “Milka” at the top of the designs page and the card switches to the milka prelude with both Hijri and Gregorian dates."
   },
   "plans": {
     "title": "Pricing",

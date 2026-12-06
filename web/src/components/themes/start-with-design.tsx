@@ -24,6 +24,9 @@ export function useCarriedChoice() {
   const params = new URLSearchParams(query);
   const count = Number(params.get("count"));
   return {
+    // `?occasion=milka` (the landing page's عقد قران link) opens the gallery
+    // on the milka cards.
+    occasion: params.get("occasion") === "milka" ? ("milka" as const) : null,
     tier: params.get("tier"),
     count: Number.isFinite(count) && count > 0 ? count : null,
   };

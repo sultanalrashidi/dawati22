@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n/locales";
@@ -57,6 +58,12 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     { n: "03", title: h.step3Title, body: h.step3Body },
   ];
 
+  // The same design, as the guest sees it on each occasion.
+  const occasions = [
+    { href: `/${locale}/themes`, image: "/home/card-wedding.jpg", title: h.occasionWeddingTitle, body: h.occasionWeddingBody, link: h.occasionWeddingLink },
+    { href: `/${locale}/themes?occasion=milka`, image: "/home/card-milka.jpg", title: h.occasionMilkaTitle, body: h.occasionMilkaBody, link: h.occasionMilkaLink },
+  ];
+
   // The three steps above end when the links go out; this is the fourth thing
   // that happens, on the night itself, and it is the part nobody can picture
   // from a screenshot — so it gets its own explanation rather than a bullet.
@@ -70,6 +77,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   // the list; both used to be discoverable only inside the product.
   const faqs = [
     { q: h.faq5Q, a: h.faq5A },
+    { q: h.faq7Q, a: h.faq7A },
     { q: h.faq6Q, a: h.faq6A },
     { q: h.faq1Q, a: h.faq1A },
     { q: h.faq2Q, a: h.faq2A },
@@ -134,6 +142,33 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
 
         <EnvelopeHero locale={locale} dict={dict} />
+      </section>
+
+      {/* ── OCCASIONS ──────────────────────────────────────────────────── */}
+      {/* A visitor planning a ملكة must learn on the first screen that it is
+          here too, before she decides the site is only for weddings. Each
+          card is the real card of the hero's design, and opens the gallery on
+          its own occasion. */}
+      <section className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-8">
+        <SectionHead kicker={h.occasionsKicker} title={h.occasionsTitle} subtitle={h.occasionsSubtitle} />
+        <div className="mx-auto mt-10 grid max-w-4xl gap-5 md:grid-cols-2">
+          {occasions.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group flex overflow-hidden rounded-2xl border border-border bg-surface transition-colors hover:border-accent"
+            >
+              <div className="relative aspect-[3/4] w-[42%] shrink-0 overflow-hidden bg-surface-2">
+                <Image src={item.image} alt="" fill sizes="(min-width: 768px) 230px, 150px" className="scale-[1.15] object-cover object-[50%_45%]" />
+              </div>
+              <div className="flex flex-col justify-center gap-2 p-5">
+                <h3 className="text-lg font-bold text-fg">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-fg-muted">{item.body}</p>
+                <span className="mt-1 text-sm font-bold text-accent group-hover:underline">{item.link} ←</span>
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
 
       {/* ── STEPS ──────────────────────────────────────────────────────── */}

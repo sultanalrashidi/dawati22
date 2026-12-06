@@ -80,7 +80,7 @@ export function ThemeGalleryGrid({
   /** Which colour of a design is on show, once a visitor has touched it. */
   const [shownByFamily, setShownByFamily] = useState<Record<string, string>>({});
   /** Wedding or عقد قران: what the previews print and what a draft starts as. */
-  const [occasion, setOccasion] = useState<Occasion>("wedding");
+  const [pickedOccasion, setOccasion] = useState<Occasion | null>(null);
 
   const families = useMemo(() => buildFamilies(themes), [themes]);
   // Arabic reads its own digits; English must not be forced into them.
@@ -120,6 +120,8 @@ export function ThemeGalleryGrid({
   }
 
   const carried = useCarriedChoice();
+  // Until the visitor flips the switch, the link she came by decides.
+  const occasion: Occasion = pickedOccasion ?? carried.occasion ?? "wedding";
   const previewMember = themes.find((t) => t.id === previewId);
   const previewFamily = previewId ? families.find((f) => f.members.some((m) => m.id === previewId)) : undefined;
   const g = dict.themesGallery;

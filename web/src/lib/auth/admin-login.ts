@@ -182,7 +182,8 @@ export async function startAdminLogin(
   await succeedAttempt(admin.id);
 
   try {
-    const { devCode } = await requestOtp(phone, OtpPurpose.LOGIN);
+    // Behind the password already: never blocked by the site-wide ceiling.
+    const { devCode } = await requestOtp(phone, OtpPurpose.LOGIN, { exemptFromSiteCeiling: true });
     return { needsPassword: !admin.passwordHash, devCode, phone };
   } catch (err) {
     if (err instanceof OtpRateLimitError) throw err;

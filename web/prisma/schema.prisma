@@ -103,8 +103,13 @@ model OtpCode {
   signupGrantHash      String?   @unique
   signupGrantExpiresAt DateTime?
   signupGrantUsedAt    DateTime?
+  /// sha256 of the requester's network address (`clientAddressHash`), for the
+  /// per-address send limit. Null for sends with no public caller (admin page).
+  addressHash          String?
 
   @@index([phone, purpose])
+  @@index([addressHash, createdAt])
+  @@index([createdAt])
 }
 
 // ---------------------------------------------------------------------------

@@ -16,6 +16,7 @@ import { OtpPurpose, Role } from "@/generated/prisma/client";
 import { isLocale, defaultLocale } from "@/lib/i18n/locales";
 import { createPerInvitationOrder, OrderError } from "@/lib/orders/service";
 import { claimDraft } from "@/lib/drafts/service";
+import { clientAddressHash } from "@/lib/drafts/session";
 import { isValidInvitationCount, parseTier } from "@/lib/orders/pricing";
 
 /**
@@ -64,7 +65,10 @@ export async function requestLoginOtpAction(
   const isAdmin = user?.role === Role.ADMIN;
 
   try {
-    const { devCode } = await requestOtp(phone, OtpPurpose.LOGIN, { deliver: !isAdmin });
+    const { devCode } = await requestOtp(phone, OtpPurpose.LOGIN, {
+      deliver: !isAdmin,
+      addressHash: await clientAddressHash(),
+    });
     if (isAdmin) await new Promise((resolve) => setTimeout(resolve, 400 + Math.random() * 600));
     return { ok: true, devCode, phone };
   } catch (err) {

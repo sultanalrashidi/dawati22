@@ -9,6 +9,7 @@ import { OtpDeliveryError, type OtpAdapter } from "@/lib/otp/adapter";
 import { OtpPurpose } from "@/generated/prisma/client";
 import { isTestBypassPhone, isTestPhoneBypassEnabled } from "@/lib/settings/service";
 import { LISTED_PHONE_COUNTRIES } from "@/lib/security/phone";
+import { logger } from "@/lib/logger";
 
 const CODE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 /**
@@ -39,6 +40,25 @@ const MAX_SENDS_PER_WINDOW = 3;
 const WORLD_SEND_WINDOW_MS = 60 * 60 * 1000;
 const MAX_WORLD_SENDS_PER_WINDOW = 30;
 const LISTED_PREFIXES = LISTED_PHONE_COUNTRIES.map((c) => `+${c.dialCode}`);
+
+/**
+ * The per-phone limit stops nobody who cycles numbers, and Saudi and Gulf
+ * numbers are not under the world budget. Two more limits bound the bill:
+ *
+ * - per caller address: a script on one connection gets a few codes an hour,
+ *   generous for a family on one home network or mobile carrier;
+ * - a ceiling on every send the site makes, hourly and daily, for a flood
+ *   spread across many addresses. A real launch day is a small fraction of it.
+ *
+ * The admin page is exempt from the ceiling (it sits behind a password), so a
+ * flood can never lock the owner out of the admin panel.
+ */
+const ADDRESS_SEND_WINDOW_MS = 60 * 60 * 1000;
+const MAX_SENDS_PER_ADDRESS = 10;
+const SITE_HOUR_MS = 60 * 60 * 1000;
+const MAX_SITE_SENDS_PER_HOUR = 100;
+const SITE_DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_SITE_SENDS_PER_DAY = 500;
 
 function isWorldPhone(phone: string): boolean {
   return !LISTED_PREFIXES.some((prefix) => phone.startsWith(prefix));
@@ -91,6 +111,10 @@ export interface RequestOtpOptions {
    * response, rate limiting or delivery errors.
    */
   deliver?: boolean;
+  /** `clientAddressHash()` of the caller, for the per-address limit. */
+  addressHash?: string;
+  /** The admin page only: skip the site-wide ceiling (see above). */
+  exemptFromSiteCeiling?: boolean;
 }
 
 /**
@@ -142,12 +166,39 @@ export async function requestOtp(
       if (worldSent >= MAX_WORLD_SENDS_PER_WINDOW) throw new OtpRateLimitError(15 * 60);
     }
 
+    if (options.addressHash) {
+      await lockKey(tx, "otp-send", `address:${options.addressHash}`);
+      const fromAddress = await tx.otpCode.findMany({
+        where: { addressHash: options.addressHash, createdAt: { gte: new Date(Date.now() - ADDRESS_SEND_WINDOW_MS) } },
+        orderBy: { createdAt: "asc" },
+        select: { createdAt: true },
+        take: MAX_SENDS_PER_ADDRESS,
+      });
+      if (fromAddress.length >= MAX_SENDS_PER_ADDRESS) {
+        const retryAfterMs = fromAddress[0].createdAt.getTime() + ADDRESS_SEND_WINDOW_MS - Date.now();
+        throw new OtpRateLimitError(Math.max(1, Math.ceil(retryAfterMs / 1000)));
+      }
+    }
+
+    if (!options.exemptFromSiteCeiling) {
+      await lockKey(tx, "otp-send", "site");
+      const [lastHour, lastDay] = await Promise.all([
+        tx.otpCode.count({ where: { createdAt: { gte: new Date(Date.now() - SITE_HOUR_MS) } } }),
+        tx.otpCode.count({ where: { createdAt: { gte: new Date(Date.now() - SITE_DAY_MS) } } }),
+      ]);
+      if (lastHour >= MAX_SITE_SENDS_PER_HOUR || lastDay >= MAX_SITE_SENDS_PER_DAY) {
+        logger.error("otp.site_ceiling_reached", { lastHour, lastDay });
+        throw new OtpRateLimitError(15 * 60);
+      }
+    }
+
     // The row is written either way: it is what limits sending, expires the
     // attempt and counts wrong guesses, none of which the provider does for us.
     await tx.otpCode.create({
       data: {
         phone,
         purpose,
+        addressHash: options.addressHash ?? null,
         codeHash: !deliver ? UNDELIVERED_CODE : adapter.ownsCode ? PROVIDER_OWNED_CODE : sha256Hex(code),
         expiresAt: new Date(Date.now() + CODE_TTL_MS),
         maxAttempts: MAX_ATTEMPTS,

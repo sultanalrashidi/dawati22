@@ -56,9 +56,9 @@ const LISTED_PREFIXES = LISTED_PHONE_COUNTRIES.map((c) => `+${c.dialCode}`);
 const ADDRESS_SEND_WINDOW_MS = 60 * 60 * 1000;
 const MAX_SENDS_PER_ADDRESS = 10;
 const SITE_HOUR_MS = 60 * 60 * 1000;
-const MAX_SITE_SENDS_PER_HOUR = 100;
+const MAX_SITE_SENDS_PER_HOUR = 50;
 const SITE_DAY_MS = 24 * 60 * 60 * 1000;
-const MAX_SITE_SENDS_PER_DAY = 500;
+const MAX_SITE_SENDS_PER_DAY = 200;
 
 function isWorldPhone(phone: string): boolean {
   return !LISTED_PREFIXES.some((prefix) => phone.startsWith(prefix));

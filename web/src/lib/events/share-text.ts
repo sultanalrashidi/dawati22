@@ -75,7 +75,7 @@ function flatten(text: string): string {
 
 /**
  * The composed invitation sentence on one line, e.g.
- * "تتشرف والدة العريس أم عبدالله ووالدة العروس أم سعد بدعوتكم لحضور حفل زفاف فيصل على نورة".
+ * "تتشرف أم عبدالله وأم سعد بدعوتكم لحضور حفل زفاف فيصل على نورة".
  * A joint wedding lists its couples separated by "،".
  */
 export function composedShareLine(event: ShareTextSource): string {
@@ -83,7 +83,7 @@ export function composedShareLine(event: ShareTextSource): string {
     .map((couple) => flatten(coupleLineFor(couple, event.coupleFormat)))
     .filter(Boolean)
     .join("، ");
-  // The message says what the card says: «تتشرف والدة العريس أم سلطان بدعوتكم
+  // The message says what the card says: «تتشرف أم سلطان بدعوتكم
   // لحضور عقد قران…» when a host is named, else the family's own «نتشرّف».
   if (event.type === "ENGAGEMENT") {
     const pairs = couplesOf(event)

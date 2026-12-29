@@ -180,6 +180,7 @@ test('a عقد قران is named and shared as one', () => {
   assert.ok(isCoupleOccasion('ENGAGEMENT') && isCoupleOccasion('WEDDING') && !isCoupleOccasion('GRADUATION'));
   const source = { ...couple, couples: [couple], groomMotherAr: 'أم عبدالله', brideMotherAr: 'أم سعد' };
   assert.equal(composedShareLine({ ...source, type: 'ENGAGEMENT', groomMotherAr: null, brideMotherAr: null }), 'نتشرّف بدعوتكم لحضور عقد قران فهد و نورة');
-  assert.equal(composedShareLine({ ...source, type: 'ENGAGEMENT', brideMotherAr: null }), 'تتشرف والدة العريس أم عبدالله بدعوتكم لحضور عقد قران فهد و نورة');
-  assert.ok(composedShareLine(source).includes('بدعوتكم لحضور حفل زفاف'));
+  assert.equal(composedShareLine({ ...source, type: 'ENGAGEMENT', brideMotherAr: null }), 'تتشرف أم عبدالله بدعوتكم لحضور عقد قران فهد و نورة');
+  assert.ok(composedShareLine(source).startsWith('تتشرف أم عبدالله وأم سعد بدعوتكم لحضور حفل زفاف'));
+  assert.ok(composedShareLine({ ...source, groomMotherAr: null }).startsWith('تتشرف أم سعد بدعوتكم لحضور حفل زفاف'));
 });

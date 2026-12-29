@@ -85,7 +85,7 @@ export const OPENING_VERSE =
   "﴿وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً﴾";
 export const OPENING_DUA = "بارك الله لهما وبارك عليهما وجمع بينهما في خير";
 
-/** The host line's fixed parts: "تتشرف والدة العريس {أم عبدالله} ووالدة العروس {أم سعد}". */
+/** The host line's lead, and the roles that stand in only when neither mother is named. */
 export const HOST_LINE_LEAD = "تتشرف";
 export const HOST_LINE_GROOM_MOTHER = "والدة العريس";
 export const HOST_LINE_BRIDE_MOTHER = "والدة العروس";
@@ -473,9 +473,9 @@ export function openingText(kind: InvitationOpeningKind | null | undefined): str
 /**
  * The host line (سطر الداعي).
  *
- * TEMPLATE composes "تتشرف والدة العريس أم عبدالله ووالدة العروس أم سعد" from
- * the two mothers' kunyas; a missing mother drops her half rather than
- * printing "والدة العريس" over a blank. FREE prints `hostLineAr` verbatim.
+ * TEMPLATE composes "تتشرف أم عبدالله وأم سعد" from the two mothers' kunyas,
+ * without their roles, as the card does (the owner's decision of 2026-12-29);
+ * a missing mother is simply left out. FREE prints `hostLineAr` verbatim.
  * Either way an event with none of it set yields "" — the form makes the
  * fields required, so that only happens for events created before them.
  */
@@ -485,21 +485,16 @@ export function composeHostLine(
   const mode = input.hostMode ?? DEFAULT_HOST_MODE;
   if (mode === "FREE") return clean(input.hostLineAr);
 
-  const groomMother = clean(input.groomMotherAr);
-  const brideMother = clean(input.brideMotherAr);
-  const halves = [
-    groomMother ? `${HOST_LINE_GROOM_MOTHER} ${groomMother}` : "",
-    brideMother ? `${HOST_LINE_BRIDE_MOTHER} ${brideMother}` : "",
-  ].filter(Boolean);
+  const mothers = [clean(input.groomMotherAr), clean(input.brideMotherAr)].filter(Boolean);
   // Neither mother named yet — which is now the normal state of a draft, since
   // the kunyas are no longer asked for before the invitation can be seen.
   // Printing the ROLES alone still yields a complete, correct Arabic sentence
   // ("تتشرف والدة العريس ووالدة العروس بدعوتكم…"), where returning "" would
   // leave the invitation opening with a verb that has no subject.
-  if (halves.length === 0) {
+  if (mothers.length === 0) {
     return `${HOST_LINE_LEAD} ${HOST_LINE_GROOM_MOTHER} و${HOST_LINE_BRIDE_MOTHER}`;
   }
-  return `${HOST_LINE_LEAD} ${halves.join(" و")}`;
+  return `${HOST_LINE_LEAD} ${mothers.join(" و")}`;
 }
 
 /**

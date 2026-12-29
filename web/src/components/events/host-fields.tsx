@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useEventType } from "@/components/events/event-type-gate";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import { DEFAULT_HOST_MODE, type HostModeKind } from "@/lib/themes/builder/content";
 
@@ -50,6 +51,8 @@ export function HostFields({
   defaults?: HostValues;
 }) {
   const [mode, setMode] = useState<HostModeKind>(defaults?.hostMode ?? DEFAULT_HOST_MODE);
+  // A عقد قران may name no host: its card then invites as «نتشرّف بدعوتكم».
+  const milka = useEventType() === "ENGAGEMENT";
   const template = mode === "TEMPLATE";
   const [who, setWho] = useState<Inviter>(() => inviterOf(defaults));
   const askGroomMother = template && who !== "bride";
@@ -104,7 +107,7 @@ export function HostFields({
               // A mother who is not inviting is not posted at all, so the
               // server stores her as null and the card names the other alone.
               disabled={!askGroomMother}
-              required={askGroomMother}
+              required={askGroomMother && !milka}
               minLength={askGroomMother ? 2 : undefined}
               placeholder={f.groomMotherPlaceholder}
               defaultValue={defaults?.groomMotherAr ?? ""}
@@ -116,7 +119,7 @@ export function HostFields({
             <input
               name="brideMotherAr"
               disabled={!askBrideMother}
-              required={askBrideMother}
+              required={askBrideMother && !milka}
               minLength={askBrideMother ? 2 : undefined}
               placeholder={f.brideMotherPlaceholder}
               defaultValue={defaults?.brideMotherAr ?? ""}
@@ -124,7 +127,7 @@ export function HostFields({
             />
           </label>
         </div>
-        <span className="text-xs text-fg-muted">{f.hostTemplateHint}</span>
+        <span className="text-xs text-fg-muted">{milka ? f.hostTemplateHintMilka : f.hostTemplateHint}</span>
       </div>
 
       <label className={template ? "hidden" : "flex flex-col gap-1.5 text-sm"}>

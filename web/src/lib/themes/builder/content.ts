@@ -259,8 +259,8 @@ export function dateNumericFor(date: Date): string {
 // ---------------------------------------------------------------------------
 
 /**
- * A milka card names no host: the prelude speaks for the family and ends on
- * the invitation itself, as both of the owner's sample cards do.
+ * The prelude of a milka card that names no host: it speaks for the family and
+ * ends on the invitation itself, as both of the owner's sample cards do.
  */
 export const MILKA_PRELUDE_LINES = [
   "حيـن تأتـي مناسباتنـا السعيـدة",
@@ -268,6 +268,48 @@ export const MILKA_PRELUDE_LINES = [
   "بحـروفٍ يملؤهـا الحـبّ والتقديـر",
   "نتشـرّف بدعوتكـم لحضـور عقـد قـران",
 ] as const;
+
+/** The connector on a milka card, and in its share text, after the host's name. */
+export const MILKA_INVITE_VERB = "بدعوتكم لحضور عقد قران";
+
+/** Whether the customer said who invites: a mother's kunya, or her own line. */
+export function namesHost(
+  input: Pick<Partial<InvitationTextFields>, "hostMode" | "groomMotherAr" | "brideMotherAr" | "hostLineAr">,
+): boolean {
+  if ((input.hostMode ?? DEFAULT_HOST_MODE) === "FREE") return clean(input.hostLineAr) !== "";
+  return clean(input.groomMotherAr) !== "" || clean(input.brideMotherAr) !== "";
+}
+
+/**
+ * The top of the milka card. With a host it reads as the wedding card does —
+ * «تتشرف», her name, the invitation, a tag over each name — and the prelude
+ * drops its last line, which would invite a second time. With none, the
+ * four-line prelude carries the invitation and the host fields print nothing
+ * (the owner's decision of 2026-12-29).
+ */
+export function composeMilkaParts(input: InvitationContentInput): Pick<
+  ResolvedContent,
+  | "milkaPreludeOpen" | "milkaPreludeHosted" | "milkaHostLead" | "milkaHostNames"
+  | "milkaInviteVerb" | "milkaFirstTag" | "milkaSecondTag"
+> {
+  if (!namesHost(input)) {
+    return {
+      milkaPreludeOpen: MILKA_PRELUDE_LINES.join("\n"),
+      milkaPreludeHosted: "", milkaHostLead: "", milkaHostNames: "",
+      milkaInviteVerb: "", milkaFirstTag: "", milkaSecondTag: "",
+    };
+  }
+  const parts = composeCardParts(input);
+  return {
+    milkaPreludeOpen: "",
+    milkaPreludeHosted: MILKA_PRELUDE_LINES.slice(0, -1).join("\n"),
+    milkaHostLead: parts.hostLead,
+    milkaHostNames: parts.hostNames,
+    milkaInviteVerb: MILKA_INVITE_VERB,
+    milkaFirstTag: parts.firstTag,
+    milkaSecondTag: parts.secondTag,
+  };
+}
 
 /**
  * Ready-made personal lines for the foot of the milka card; the customer may
@@ -605,6 +647,7 @@ export function resolveContent(input: InvitationContentInput): ResolvedContent {
     dateGregorian: gregorianNumericFor(date),
     dateHijri: hijriNumericFor(date),
     personalNote: clean(input.personalNoteAr),
+    ...composeMilkaParts(input),
   };
 }
 

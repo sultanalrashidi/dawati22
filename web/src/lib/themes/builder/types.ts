@@ -290,6 +290,14 @@ export const CONTENT_FIELDS = [
   "dateGregorian",
   "dateHijri",
   "personalNote",
+  // The same card when it names who invites (empty when it does not, and back).
+  "milkaPreludeOpen",
+  "milkaPreludeHosted",
+  "milkaHostLead",
+  "milkaHostNames",
+  "milkaInviteVerb",
+  "milkaFirstTag",
+  "milkaSecondTag",
 ] as const;
 export type ContentField = (typeof CONTENT_FIELDS)[number];
 
@@ -336,6 +344,13 @@ export const CONTENT_FIELD_LABELS_AR: Record<ContentField, string> = {
   dateGregorian: "التاريخ الميلادي بالأرقام",
   dateHijri: "التاريخ الهجري بالأرقام",
   personalNote: "السطر الشخصي (لحضورك طابع خاص…)",
+  milkaPreludeOpen: "مقدمة الملكة بدون داعية (٤ أسطر)",
+  milkaPreludeHosted: "مقدمة الملكة مع داعية (٣ أسطر)",
+  milkaHostLead: "تتشرف (الملكة)",
+  milkaHostNames: "اسم الداعية (الملكة)",
+  milkaInviteVerb: "بدعوتكم لحضور عقد قران",
+  milkaFirstTag: "وصف الاسم الأول (الملكة)",
+  milkaSecondTag: "وصف الاسم الثاني (الملكة)",
 };
 
 // ---------------------------------------------------------------------------

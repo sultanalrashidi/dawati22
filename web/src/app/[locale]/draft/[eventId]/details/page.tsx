@@ -9,6 +9,7 @@ import { couplesFor } from "@/lib/events/service";
 import { resolveDraftAccess } from "@/lib/drafts/service";
 import { deleteDraftAction, saveDraftDetailsAction } from "@/lib/drafts/actions";
 import { SAMPLE_BRIDE_GIVEN, SAMPLE_GROOM_GIVEN, usesSampleNames } from "@/lib/drafts/sample";
+import { DraftOccasionGate } from "@/components/events/event-type-gate";
 import { EventFields } from "@/components/events/event-fields";
 import { DraftDetailsSubmit } from "@/components/drafts/draft-details-submit";
 import { DraftSteps } from "@/components/drafts/draft-steps";
@@ -85,26 +86,17 @@ export default async function DraftDetailsPage({
       >
         {/* A draft is a wedding or a عقد قران (ملكة) — picked in the gallery,
             and still hers to change here. readEventForm requires the field. */}
-        <fieldset className="flex flex-col gap-2 text-sm">
-          <legend className="mb-2 text-fg-muted">{dict.events.form.occasionLabel}</legend>
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
-            {(["WEDDING", "ENGAGEMENT"] as const).map((type) => (
-              <label key={type} className="flex items-center gap-2">
-                <input type="radio" name="type" value={type} defaultChecked={draft.type === type || (type === "WEDDING" && draft.type !== "ENGAGEMENT")} />
-                {type === "WEDDING" ? dict.events.form.typeWedding : dict.events.form.typeEngagement}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <EventFields
-          locale={locale}
-          dict={dict}
-          themeOptions={themeOptions}
-          defaults={defaults}
-          hideName
-          // The tier she is heading for, as the draft's own preview reads it.
-          hasQr={draft.intendedTier !== InvitationTier.NO_QR}
-        />
+        <DraftOccasionGate dict={dict} defaultType={draft.type}>
+          <EventFields
+            locale={locale}
+            dict={dict}
+            themeOptions={themeOptions}
+            defaults={defaults}
+            hideName
+            // The tier she is heading for, as the draft's own preview reads it.
+            hasQr={draft.intendedTier !== InvitationTier.NO_QR}
+          />
+        </DraftOccasionGate>
         <DraftDetailsSubmit label={d.submit} />
       </form>
 

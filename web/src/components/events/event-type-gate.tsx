@@ -1,8 +1,15 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import { supportWhatsAppUrl } from "@/lib/support";
+
+const EventTypeContext = createContext("WEDDING");
+
+/** The type picked in the gate above — for fields whose rules depend on it. */
+export function useEventType(): string {
+  return useContext(EventTypeContext);
+}
 
 const EVENT_TYPE_OPTIONS = [
   ["WEDDING", "typeWedding"],
@@ -86,8 +93,43 @@ export function EventTypeGate({
           </div>
         </div>
       ) : (
-        children
+        <EventTypeContext.Provider value={type}>{children}</EventTypeContext.Provider>
       )}
     </>
+  );
+}
+
+/**
+ * The draft page's choice between a wedding and a عقد قران. Same `type` field
+ * and same context as the gate, so the host block below knows at once whether
+ * a host is required.
+ */
+export function DraftOccasionGate({
+  dict,
+  defaultType,
+  children,
+}: {
+  dict: Dictionary;
+  defaultType: string;
+  children: ReactNode;
+}) {
+  const f = dict.events.form;
+  const [type, setType] = useState(defaultType === "ENGAGEMENT" ? "ENGAGEMENT" : "WEDDING");
+
+  return (
+    <EventTypeContext.Provider value={type}>
+      <fieldset className="flex flex-col gap-2 text-sm">
+        <legend className="mb-2 text-fg-muted">{f.occasionLabel}</legend>
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          {(["WEDDING", "ENGAGEMENT"] as const).map((option) => (
+            <label key={option} className="flex items-center gap-2">
+              <input type="radio" name="type" value={option} checked={type === option} onChange={() => setType(option)} />
+              {option === "WEDDING" ? f.typeWedding : f.typeEngagement}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {children}
+    </EventTypeContext.Provider>
   );
 }

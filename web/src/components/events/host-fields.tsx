@@ -33,7 +33,7 @@ function inviterOf(defaults: HostValues | undefined): Inviter {
 /**
  * The host (الداعي) block. The host of a women's-section invitation is always
  * the two mothers, so the default mode asks only for their kunyas and the
- * server composes "تتشرف والدة العريس … ووالدة العروس …" from them; the free
+ * server composes "تتشرف … و…" from them; the free
  * mode is for a family that wants the line worded its own way.
  *
  * Both modes' inputs stay mounted and post together — a mother's name typed

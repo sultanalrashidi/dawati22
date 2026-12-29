@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { ReactNode } from "react";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
+import { submitKeepingValues } from "@/components/events/submit-keeping-values";
 import { saveOwnedEventDetailsAction, type EventSelfEditState } from "@/lib/events/actions";
 
 /**
@@ -33,7 +34,7 @@ export function SelfEditForm({
   const d = dict.events.detail;
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form action={formAction} onSubmit={submitKeepingValues(formAction)} className="flex flex-col gap-6">
       {children}
 
       {state?.error === "locked" && (

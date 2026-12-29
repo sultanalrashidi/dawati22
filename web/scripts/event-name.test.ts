@@ -93,3 +93,12 @@ test("the calendar file and the wallet passes still read the composed name", () 
   assert.match(source("src/lib/wallet/apple.ts"), /label: "المناسبة", value: event\.name/);
   assert.match(source("src/lib/wallet/google.ts"), /eventName: \{ defaultValue: \{ language: "ar", value: event\.name \} \}/);
 });
+
+test("the edit forms keep the chosen occasion after a save", () => {
+  // React's reset after a form action put the type select back on «زفاف», and
+  // the next save turned a عقد قران into a wedding — see submit-keeping-values.
+  for (const file of ["../src/components/admin/event-edit-form.tsx", "../src/components/events/self-edit-form.tsx"]) {
+    const source = readFileSync(new URL(file, import.meta.url), "utf8");
+    assert.match(source, /onSubmit=\{submitKeepingValues\(formAction\)\}/, file);
+  }
+});

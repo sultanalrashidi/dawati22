@@ -23,7 +23,7 @@ export const interFont = Inter({ variable: "--font-inter", subsets: ["latin"], w
 export const plexArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-plex-arabic",
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600"],
+  weight: ["300", "400", "500", "600"],
 });
 export const playfair = Playfair_Display({
   variable: "--font-playfair",

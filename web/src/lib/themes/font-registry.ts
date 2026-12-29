@@ -29,7 +29,7 @@ export interface FontOption {
 /** Kept in sync with lib/themes/fonts.ts — these are the ones next/font loads. */
 export const BUILTIN_FONTS: FontOption[] = [
   { family: "Amiri", label: "Amiri", labelAr: "أميري", source: "BUILTIN", isArabic: true, weights: [400, 700] },
-  { family: "IBM Plex Sans Arabic", label: "IBM Plex Sans Arabic", labelAr: "آي بي إم بلكس", source: "BUILTIN", isArabic: true, weights: [400, 500, 600] },
+  { family: "IBM Plex Sans Arabic", label: "IBM Plex Sans Arabic", labelAr: "آي بي إم بلكس", source: "BUILTIN", isArabic: true, weights: [300, 400, 500, 600] },
   { family: "Aref Ruqaa", label: "Aref Ruqaa", labelAr: "عارف رقعة", source: "BUILTIN", isArabic: true, weights: [400, 700] },
   { family: "Reem Kufi", label: "Reem Kufi", labelAr: "ريم كوفي", source: "BUILTIN", isArabic: true, weights: [400, 700] },
   { family: "Tajawal", label: "Tajawal", labelAr: "تجوّل", source: "BUILTIN", isArabic: true, weights: [400, 500, 700] },

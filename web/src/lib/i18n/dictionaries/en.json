@@ -409,6 +409,7 @@
       "hostWhoBride": "The bride's mother",
       "hostWhoGroom": "The groom's mother",
       "hostTemplateHint": "Prints as: … is honoured to invite you to the wedding of …",
+      "hostTemplateHintMilka": "Prints as: … is honoured to invite you to the marriage contract. Optional — left empty, the card invites without a name.",
       "groomMotherLabel": "Groom's mother",
       "groomMotherPlaceholder": "e.g. Umm Abdullah",
       "brideMotherLabel": "Bride's mother",

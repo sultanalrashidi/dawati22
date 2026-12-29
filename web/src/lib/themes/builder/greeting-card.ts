@@ -81,11 +81,16 @@ export function greetingCardLayers(): Layer[] {
 }
 
 /**
- * The milka (عقد القران) card, after the owner's two sample cards: no host
- * line — the four-line prelude ends on the invitation itself — the couple
- * side by side round a faint «و», «وذلك بمشيئة الله تعالى», the day/place/time
- * strip, and the closing in Ruqaa. Drawn for the same standard frame, so each
- * design's frame fits it exactly as it fits the wedding card.
+ * The milka (عقد القران) card, after the owner's sample cards: the prelude, the
+ * couple side by side round a faint «و», «وذلك بمشيئة الله تعالى», the
+ * day/place/time strip, and the closing in Ruqaa. When a host is named her
+ * block sits between a shorter prelude and the couple, worded as on the wedding
+ * card; when none is, those layers are empty and the four-line prelude takes
+ * the same space. Drawn for the same standard frame as the wedding card.
+ *
+ * The type at the top is set large and in the full ink on purpose: the stage
+ * itself shrinks to about two thirds on a phone (see stage-size.ts), which
+ * turned the first version's 14.5px muted prelude into 9px on screen.
  */
 export function milkaCardLayers(): Layer[] {
   z = 0;
@@ -106,11 +111,17 @@ export function milkaCardLayers(): Layer[] {
     rowGap: 0,
   };
   const layers = [
-    text("prelude", "مقدمة الملكة", box(50, 14, 82, 19), { fontSize: 14.5, lineHeight: 2, color: "@fgMuted" }, { fields: ["milkaPrelude"] }),
-    text("and", "و", box(50, 34.5, 18, 15, 0.45), { font: RUQAA, fontSize: 84, fontWeight: 700, color: "@accent", lineHeight: 1 }, { text: "و" }),
-    text("groom", "اسم العريس", box(71, 35, 38, 9), { font: "Amiri", fontSize: 38, fontWeight: 700, lineHeight: 1.2 }, { fields: ["groomStretched"] }),
-    text("bride", "اسم العروس", box(29, 35, 38, 9), { font: "Amiri", fontSize: 38, fontWeight: 700, lineHeight: 1.2 }, { fields: ["brideStretched"] }),
-    text("inshallah", "وذلك بمشيئة الله تعالى", box(50, 46, 76, 4), { fontSize: 15 }, { fields: ["inshallah"] }),
+    text("preludeOpen", "مقدمة بدون داعية", box(50, 14, 86, 22), { fontSize: 18.5, lineHeight: 1.8 }, { fields: ["milkaPreludeOpen"] }),
+    text("preludeHosted", "مقدمة مع داعية", box(50, 9, 86, 15), { fontSize: 18.5, lineHeight: 1.6 }, { fields: ["milkaPreludeHosted"] }),
+    text("hostLead", "تتشرف", box(50, 19, 40, 3.6), { fontSize: 15.5 }, { fields: ["milkaHostLead"] }),
+    text("hostNames", "الداعية", box(50, 23.6, 84, 6), { font: "Amiri", fontSize: 30, fontWeight: 700, lineHeight: 1.2 }, { fields: ["milkaHostNames"] }),
+    text("inviteVerb", "بدعوتكم لحضور عقد قران", box(50, 28.6, 80, 4), { fontSize: 16.5 }, { fields: ["milkaInviteVerb"] }),
+    text("firstTag", "وصف الاسم الأول", box(71, 33.4, 38, 3.6), { fontSize: 14 }, { fields: ["milkaFirstTag"] }),
+    text("secondTag", "وصف الاسم الثاني", box(29, 33.4, 38, 3.6), { fontSize: 14 }, { fields: ["milkaSecondTag"] }),
+    text("and", "و", box(50, 38.5, 18, 15, 0.45), { font: RUQAA, fontSize: 84, fontWeight: 700, color: "@accent", lineHeight: 1 }, { text: "و" }),
+    text("firstName", "الاسم الأول", box(71, 39.3, 38, 9), { font: "Amiri", fontSize: 38, fontWeight: 700, lineHeight: 1.2 }, { fields: ["firstName"] }),
+    text("secondName", "الاسم الثاني", box(29, 39.3, 38, 9), { font: "Amiri", fontSize: 38, fontWeight: 700, lineHeight: 1.2 }, { fields: ["secondName"] }),
+    text("inshallah", "وذلك بمشيئة الله تعالى", box(50, 48, 76, 4), { fontSize: 15 }, { fields: ["inshallah"] }),
     details,
     text("closing", "الخاتمة", box(50, 70.5, 80, 6.5), { font: RUQAA, fontSize: 25, fontWeight: 400, lineHeight: 1.3 }, { fields: ["closing"] }),
     // Her own line, or a ready-made one — empty prints nothing.
@@ -133,6 +144,8 @@ export const MILKA_SCENE = "greetingMilka";
  */
 const DESIGN_NUDGES: Record<string, Record<string, Partial<ReturnType<typeof box>>>> = {
   "عروس الياسمين": { schedule: { x: 57, width: 68 }, details: { x: 57, y: 56.5, width: 80 }, closing: { x: 62, width: 56 }, personal: { x: 62, width: 56, height: 7 } },
+  "ندى الكريستال": { preludeOpen: { x: 54 } },
+  "تموّجات اللؤلؤ": { personal: { x: 41 } },
 };
 
 /**
@@ -164,6 +177,14 @@ const DESIGN_FRAMES: Record<string, CardFrame> = {
   "ورد وفراشات": { top: 4, bottom: 88, cx: 63, width: 64 },
 };
 
+/**
+ * Where the milka card needs its own frame: its larger prelude would otherwise
+ * print its first line across the crystal band of تموّجات اللؤلؤ.
+ */
+const MILKA_FRAMES: Record<string, CardFrame> = {
+  "تموّجات اللؤلؤ": { top: 19, bottom: 87.5, cx: 53, width: 82 },
+};
+
 /** Fit a box drawn for the standard frame into `frame`. */
 function fitBox(base: Transform, frame: CardFrame): Transform {
   const sy = (frame.bottom - frame.top) / (STANDARD_FRAME.bottom - STANDARD_FRAME.top);
@@ -183,9 +204,9 @@ function fitStyle(style: TextStyle, scale: number): TextStyle {
 }
 
 /** A card's layers fitted into one design's frame, with its nudges applied. */
-function fitCard(layers: Layer[], design?: string): Layer[] {
+function fitCard(layers: Layer[], design?: string, frames = DESIGN_FRAMES): Layer[] {
   const nudges = (design && DESIGN_NUDGES[design]) || {};
-  const frame = (design && DESIGN_FRAMES[design]) || STANDARD_FRAME;
+  const frame = (design && frames[design]) || STANDARD_FRAME;
   const scale = Math.min(
     (frame.bottom - frame.top) / (STANDARD_FRAME.bottom - STANDARD_FRAME.top),
     frame.width / STANDARD_FRAME.width,
@@ -225,6 +246,6 @@ export function applyMilkaCard(layout: LayoutDoc, design?: string): LayoutDoc {
   return {
     ...layout,
     scenes,
-    layers: [...layout.layers.filter((layer) => layer.scene !== MILKA_SCENE), ...fitCard(milkaCardLayers(), design)],
+    layers: [...layout.layers.filter((layer) => layer.scene !== MILKA_SCENE), ...fitCard(milkaCardLayers(), design, { ...DESIGN_FRAMES, ...MILKA_FRAMES })],
   };
 }

@@ -20,6 +20,7 @@ const SCENARIOS: { id: string; label: string; input: Partial<InvitationContentIn
   { id: 'bride', label: 'الداعية أم العروس', input: { groomMotherAr: null, brideMotherAr: 'أم سعد' } },
   { id: 'groom', label: 'الداعية أم العريس', input: { groomMotherAr: 'أم عبدالله', brideMotherAr: null } },
   { id: 'both', label: 'الأمّين', input: { groomMotherAr: 'أم عبدالله', brideMotherAr: 'أم سعد' } },
+  { id: 'none', label: 'بدون داعية', input: { groomMotherAr: null, brideMotherAr: null } },
 ];
 
 const MILKA_SCHEDULE = [

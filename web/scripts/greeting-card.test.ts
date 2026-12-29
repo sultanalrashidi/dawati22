@@ -8,7 +8,7 @@ import {
   SAMPLE_CONTENT_INPUT,
   stretchName,
 } from '../src/lib/themes/builder/content';
-import { applyGreetingCard, applyMilkaCard, GREETING_SCENE, MILKA_SCENE } from '../src/lib/themes/builder/greeting-card';
+import { applyGreetingCard, applyMilkaCard, milkaCardLayers, GREETING_SCENE, MILKA_SCENE } from '../src/lib/themes/builder/greeting-card';
 import { occasionForEventType, sceneFitsOccasion } from '../src/lib/themes/builder/types';
 import { eventNameFor, isCoupleOccasion } from '../src/lib/events/event-name';
 import { composedShareLine } from '../src/lib/events/share-text';
@@ -115,7 +115,7 @@ test('the milka card is its own screen right after the wedding card, each for it
   // Every other screen and layer is untouched.
   const others = (doc: typeof wedding) => doc.layers.filter(l => l.scene !== MILKA_SCENE);
   assert.deepEqual(others(after), others(wedding));
-  assert.equal(after.layers.filter(l => l.scene === MILKA_SCENE).length, 8);
+  assert.equal(after.layers.filter(l => l.scene === MILKA_SCENE).length, milkaCardLayers().length);
   assert.ok(after.layers.filter(l => l.scene === MILKA_SCENE).every(l => l.id.startsWith('gm_')));
 });
 
@@ -148,12 +148,38 @@ test('the milka content: stretched names, the day, both dates and the personal l
   assert.equal(dated.dateHijri, '10 . 06 . 1448 هـ');
 });
 
+test('a milka card names the mother who invites, and invites only once', () => {
+  const one = resolveContent({ ...base, groomMotherAr: 'أم سلطان', brideMotherAr: null });
+  assert.equal(one.milkaHostLead, 'تتشرف');
+  assert.equal(one.milkaHostNames, `أم سلط${K}ان`);
+  assert.equal(one.milkaInviteVerb, 'بدعوتكم لحضور عقد قران');
+  assert.equal(one.milkaFirstTag, 'ابني الغالي');
+  assert.equal(one.milkaPreludeOpen, '');
+  assert.equal(one.milkaPreludeHosted.split('\n').length, 3);
+  assert.ok(!one.milkaPreludeHosted.includes('بدعوتكـم'));
+  const both = resolveContent({ ...base, groomMotherAr: 'أم سلطان', brideMotherAr: 'أم رزان' });
+  assert.ok(both.milkaHostNames.includes(' و '));
+  assert.equal(both.milkaFirstTag, 'ابننا الغالي');
+  const free = resolveContent({ ...base, hostMode: 'FREE', hostLineAr: 'تتشرف عائلة العتيبي' });
+  assert.equal(free.milkaHostNames, 'تتشرف عائلة العتيبي');
+  assert.equal(free.milkaHostLead, '');
+});
+
+test('a milka card with no host keeps the four-line prelude and prints no host block', () => {
+  const content = resolveContent({ ...base, groomMotherAr: ' ', brideMotherAr: null });
+  assert.equal(content.milkaPreludeOpen.split('\n').length, 4);
+  for (const field of ['milkaPreludeHosted', 'milkaHostLead', 'milkaHostNames', 'milkaInviteVerb', 'milkaFirstTag', 'milkaSecondTag'] as const) {
+    assert.equal(content[field], '', field);
+  }
+});
+
 test('a عقد قران is named and shared as one', () => {
   const couple = { groomNameEn: '', brideNameEn: '', groomNameAr: 'فهد', groomFamilyAr: null, brideNameAr: 'نورة', brideFamilyAr: null };
   assert.equal(eventNameFor({ isWedding: false, isMilka: true, couples: [couple], typed: '' }), 'عقد قران فهد ونورة');
   assert.equal(eventNameFor({ isWedding: true, couples: [couple], typed: '' }), 'حفل زفاف فهد ونورة');
   assert.ok(isCoupleOccasion('ENGAGEMENT') && isCoupleOccasion('WEDDING') && !isCoupleOccasion('GRADUATION'));
   const source = { ...couple, couples: [couple], groomMotherAr: 'أم عبدالله', brideMotherAr: 'أم سعد' };
-  assert.equal(composedShareLine({ ...source, type: 'ENGAGEMENT' }), 'نتشرّف بدعوتكم لحضور عقد قران فهد و نورة');
+  assert.equal(composedShareLine({ ...source, type: 'ENGAGEMENT', groomMotherAr: null, brideMotherAr: null }), 'نتشرّف بدعوتكم لحضور عقد قران فهد و نورة');
+  assert.equal(composedShareLine({ ...source, type: 'ENGAGEMENT', brideMotherAr: null }), 'تتشرف والدة العريس أم عبدالله بدعوتكم لحضور عقد قران فهد و نورة');
   assert.ok(composedShareLine(source).includes('بدعوتكم لحضور حفل زفاف'));
 });

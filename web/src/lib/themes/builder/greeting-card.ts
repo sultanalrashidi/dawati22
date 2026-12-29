@@ -88,9 +88,10 @@ export function greetingCardLayers(): Layer[] {
  * card; when none is, those layers are empty and the four-line prelude takes
  * the same space. Drawn for the same standard frame as the wedding card.
  *
- * The type at the top is set large and in the full ink on purpose: the stage
- * itself shrinks to about two thirds on a phone (see stage-size.ts), which
- * turned the first version's 14.5px muted prelude into 9px on screen.
+ * The type at the top is set large on purpose: the stage itself shrinks to
+ * about two thirds on a phone (see stage-size.ts), which turned the first
+ * version's 14.5px prelude into 9px on screen. Its light weight and softer ink
+ * are the owner's choice from a side-by-side (2026-12-29).
  */
 export function milkaCardLayers(): Layer[] {
   z = 0;
@@ -111,21 +112,21 @@ export function milkaCardLayers(): Layer[] {
     rowGap: 0,
   };
   const layers = [
-    text("preludeOpen", "مقدمة بدون داعية", box(50, 14, 86, 22), { fontSize: 18.5, lineHeight: 1.8 }, { fields: ["milkaPreludeOpen"] }),
-    text("preludeHosted", "مقدمة مع داعية", box(50, 9, 86, 15), { fontSize: 18.5, lineHeight: 1.6 }, { fields: ["milkaPreludeHosted"] }),
-    text("hostLead", "تتشرف", box(50, 19, 40, 3.6), { fontSize: 15.5 }, { fields: ["milkaHostLead"] }),
+    text("preludeOpen", "مقدمة بدون داعية", box(50, 14, 86, 22), { fontSize: 18.5, fontWeight: 300, lineHeight: 1.8, color: "@fgMuted" }, { fields: ["milkaPreludeOpen"] }),
+    text("preludeHosted", "مقدمة مع داعية", box(50, 9, 86, 15), { fontSize: 18.5, fontWeight: 300, lineHeight: 1.6, color: "@fgMuted" }, { fields: ["milkaPreludeHosted"] }),
+    text("hostLead", "تتشرف", box(50, 19, 40, 3.6), { fontSize: 15.5, fontWeight: 300 }, { fields: ["milkaHostLead"] }),
     text("hostNames", "الداعية", box(50, 23.6, 84, 6), { font: "Amiri", fontSize: 30, fontWeight: 700, lineHeight: 1.2 }, { fields: ["milkaHostNames"] }),
-    text("inviteVerb", "بدعوتكم لحضور عقد قران", box(50, 28.6, 80, 4), { fontSize: 16.5 }, { fields: ["milkaInviteVerb"] }),
-    text("firstTag", "وصف الاسم الأول", box(71, 33.4, 38, 3.6), { fontSize: 14 }, { fields: ["milkaFirstTag"] }),
-    text("secondTag", "وصف الاسم الثاني", box(29, 33.4, 38, 3.6), { fontSize: 14 }, { fields: ["milkaSecondTag"] }),
+    text("inviteVerb", "بدعوتكم لحضور عقد قران", box(50, 28.6, 80, 4), { fontSize: 16.5, fontWeight: 300 }, { fields: ["milkaInviteVerb"] }),
+    text("firstTag", "وصف الاسم الأول", box(71, 33.4, 38, 3.6), { fontSize: 14, fontWeight: 300, color: "@fgMuted" }, { fields: ["milkaFirstTag"] }),
+    text("secondTag", "وصف الاسم الثاني", box(29, 33.4, 38, 3.6), { fontSize: 14, fontWeight: 300, color: "@fgMuted" }, { fields: ["milkaSecondTag"] }),
     text("and", "و", box(50, 38.5, 18, 15, 0.45), { font: RUQAA, fontSize: 84, fontWeight: 700, color: "@accent", lineHeight: 1 }, { text: "و" }),
     text("firstName", "الاسم الأول", box(71, 39.3, 38, 9), { font: "Amiri", fontSize: 38, fontWeight: 700, lineHeight: 1.2 }, { fields: ["firstName"] }),
     text("secondName", "الاسم الثاني", box(29, 39.3, 38, 9), { font: "Amiri", fontSize: 38, fontWeight: 700, lineHeight: 1.2 }, { fields: ["secondName"] }),
-    text("inshallah", "وذلك بمشيئة الله تعالى", box(50, 48, 76, 4), { fontSize: 15 }, { fields: ["inshallah"] }),
+    text("inshallah", "وذلك بمشيئة الله تعالى", box(50, 48, 76, 4), { fontSize: 15, fontWeight: 300 }, { fields: ["inshallah"] }),
     details,
     text("closing", "الخاتمة", box(50, 70.5, 80, 6.5), { font: RUQAA, fontSize: 25, fontWeight: 400, lineHeight: 1.3 }, { fields: ["closing"] }),
     // Her own line, or a ready-made one — empty prints nothing.
-    text("personal", "السطر الشخصي", box(50, 77, 80, 5), { fontSize: 12.5, lineHeight: 1.6, color: "@fgMuted" }, { fields: ["personalNote"] }),
+    text("personal", "السطر الشخصي", box(50, 77, 80, 5), { fontSize: 12.5, fontWeight: 300, lineHeight: 1.6, color: "@fgMuted" }, { fields: ["personalNote"] }),
   ];
   // Its own screen, its own ids: a design carries both cards side by side.
   return layers.map((layer) => ({ ...layer, id: layer.id.replace(/^gc_/, "gm_"), scene: MILKA_SCENE }));

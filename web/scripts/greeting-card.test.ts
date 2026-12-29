@@ -154,12 +154,18 @@ test('a milka card names the mother who invites, and invites only once', () => {
   assert.equal(one.milkaHostNames, `أم سلط${K}ان`);
   assert.equal(one.milkaInviteVerb, 'بدعوتكم لحضور عقد قران');
   assert.equal(one.milkaFirstTag, 'ابني الغالي');
+  assert.equal(one.milkaSecondTag, 'الغالية');
+  assert.equal(one.secondTag, 'ابنتكم الغالية');
   assert.equal(one.milkaPreludeOpen, '');
   assert.equal(one.milkaPreludeHosted.split('\n').length, 3);
   assert.ok(!one.milkaPreludeHosted.includes('بدعوتكـم'));
   const both = resolveContent({ ...base, groomMotherAr: 'أم سلطان', brideMotherAr: 'أم رزان' });
   assert.ok(both.milkaHostNames.includes(' و '));
   assert.equal(both.milkaFirstTag, 'ابننا الغالي');
+  assert.equal(both.milkaSecondTag, 'الغالية');
+  const bride = resolveContent({ ...base, groomMotherAr: null, brideMotherAr: 'أم رزان' });
+  assert.equal(bride.milkaFirstTag, 'ابنتي الغالية');
+  assert.equal(bride.milkaSecondTag, 'ابنكم الكريم');
   const free = resolveContent({ ...base, hostMode: 'FREE', hostLineAr: 'تتشرف عائلة العتيبي' });
   assert.equal(free.milkaHostNames, 'تتشرف عائلة العتيبي');
   assert.equal(free.milkaHostLead, '');

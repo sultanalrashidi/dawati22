@@ -272,6 +272,9 @@ export const MILKA_PRELUDE_LINES = [
 /** The connector on a milka card, and in its share text, after the host's name. */
 export const MILKA_INVITE_VERB = "بدعوتكم لحضور عقد قران";
 
+/** Over the bride's name on a milka card, unless her own mother invites. */
+const MILKA_BRIDE_TAG = "الغالية";
+
 /** Whether the customer said who invites: a mother's kunya, or her own line. */
 export function namesHost(
   input: Pick<Partial<InvitationTextFields>, "hostMode" | "groomMotherAr" | "brideMotherAr" | "hostLineAr">,
@@ -307,7 +310,11 @@ export function composeMilkaParts(input: InvitationContentInput): Pick<
     milkaHostNames: parts.hostNames,
     milkaInviteVerb: MILKA_INVITE_VERB,
     milkaFirstTag: parts.firstTag,
-    milkaSecondTag: parts.secondTag,
+    // The bride is «الغالية» alone here (the owner's decision of 2026-12-29);
+    // her own mother still calls her «ابنتي», and the wedding card is unchanged.
+    milkaSecondTag: parts.secondTag === TAGS.groomMother.second || parts.secondTag === TAGS.both.second
+      ? MILKA_BRIDE_TAG
+      : parts.secondTag,
   };
 }
 

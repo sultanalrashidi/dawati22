@@ -89,7 +89,7 @@ export interface StageRsvp {
   /** Preview surfaces set this so a design review never writes a real RSVP. */
   simulate?: boolean;
   /** Lets the page advance to the entry pass once a response lands. */
-  onResponded?: (response: RsvpResponse, qrDataUrl: string | null) => void;
+  onResponded?: (response: RsvpResponse, qrDataUrl: string | null, partySize: number) => void;
   labels?: Partial<RsvpFormLabels>;
 }
 
@@ -158,7 +158,7 @@ export function RsvpForm({
       // admin then can't get back would be a design surface that ate itself.
       if (!onResponded) return;
       setAnswered(response);
-      onResponded(response, null);
+      onResponded(response, null, partySize);
       return;
     }
 
@@ -177,7 +177,7 @@ export function RsvpForm({
         return;
       }
       setAnswered(response);
-      onResponded?.(response, result.qrDataUrl ?? null);
+      onResponded?.(response, result.qrDataUrl ?? null, partySize);
     });
   }
 

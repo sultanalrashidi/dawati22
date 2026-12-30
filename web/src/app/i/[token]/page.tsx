@@ -160,7 +160,11 @@ export default async function GuestInvitationPage({ params }: PageProps<"/i/[tok
           rsvpRequired: invitation.event.rsvpRequired,
           allowGuestPartySize: invitation.event.allowGuestPartySize,
         }}
-        guest={{ nameAr: invitation.guest.nameAr, allowedCount: invitation.guest.allowedCount }}
+        guest={{
+          nameAr: invitation.guest.nameAr,
+          allowedCount: invitation.guest.allowedCount,
+          repliedCount: invitation.rsvps[0]?.partySize ?? null,
+        }}
         status={displayStatus}
         hasQr={invitation.event.hasQr}
         qrDataUrl={qrDataUrl}

@@ -1,5 +1,6 @@
 import "server-only";
 import { getViewableInvitationByLinkToken } from "@/lib/invitations/service";
+import { peopleComing } from "@/lib/invitations/party";
 import { loadBuilderTheme } from "@/lib/themes/builder/guest";
 import { InvitationStatus, ThemeEngine } from "@/generated/prisma/client";
 import type { ThemeConfig } from "@/lib/themes/types";
@@ -64,7 +65,11 @@ export async function resolveWalletInvitation(linkToken: string): Promise<Wallet
     guest: {
       id: invitation.id,
       nameAr: invitation.guest.nameAr,
-      allowedCount: invitation.guest.allowedCount,
+      allowedCount: peopleComing({
+        allowedCount: invitation.guest.allowedCount,
+        allowGuestPartySize: invitation.event.allowGuestPartySize,
+        replied: invitation.rsvps[0]?.partySize,
+      }),
       qrToken: invitation.qrToken,
     },
     palette,

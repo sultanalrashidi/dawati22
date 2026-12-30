@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { CSSProperties, PointerEventHandler, ReactNode, Ref } from "react";
 import type { ScheduleItem } from "@/lib/events/types";
 import { slotLabelAr } from "@/lib/themes/builder/slots";
-import { initialsFor, interpolate, isCoupleField, type ResolvedContent } from "@/lib/themes/builder/content";
+import { initialsFor, isCoupleField, staticTextLines, type ResolvedContent } from "@/lib/themes/builder/content";
 import { resolveScene, type LayoutOverrides, type ResolvedLayer } from "@/lib/themes/builder/resolve";
 import {
   resolveTextStyle,
@@ -551,7 +551,7 @@ function TextContent({
   const lines =
     layer.source === "content"
       ? contentLines(layer.fields, content)
-      : interpolate(layer.text, content).split("\n");
+      : staticTextLines(layer.text, content);
   return (
     <FittedText
       lines={lines}

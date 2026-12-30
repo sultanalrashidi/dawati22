@@ -25,6 +25,13 @@ export async function getInvitationByLinkToken(linkToken: string) {
     where: { linkToken },
     include: {
       guest: true,
+      // The latest acceptance: how many she said are coming.
+      rsvps: {
+        where: { status: RsvpStatus.ACCEPTED },
+        orderBy: { respondedAt: "desc" },
+        take: 1,
+        select: { partySize: true },
+      },
       // `couples` carries the joint-wedding list; the event's own groom/bride
       // columns still hold the primary couple, so callers that only read those
       // are unaffected. Pass the event to `couplesFor()` for the full list.

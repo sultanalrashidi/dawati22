@@ -52,6 +52,7 @@ import {
   type TypographyDoc,
   type VariantPalette,
 } from "@/lib/themes/builder/types";
+import { peopleComing } from "@/lib/invitations/party";
 import { submitRsvpAction } from "@/lib/invitations/actions";
 import { ThemeDecor } from "@/components/guest/theme-decor";
 import { ShaderBackground } from "@/components/guest/shader-background";
@@ -182,7 +183,12 @@ interface Props {
     rsvpRequired: boolean;
     allowGuestPartySize: boolean;
   };
-  guest: { nameAr: string; allowedCount: number };
+  guest: {
+    nameAr: string;
+    allowedCount: number;
+    /** How many she said are coming when she accepted, if she already did. */
+    repliedCount?: number | null;
+  };
   status: GuestFacingStatus;
   /**
    * Whether this event was sold with a scannable entry pass. False events still
@@ -293,9 +299,11 @@ function PassholderTag({
       <span className="text-[10px] font-medium sm:text-xs" style={{ color: "var(--color-fg)" }}>
         {name}
       </span>
-      <span className="text-[7px] sm:text-[8px]" style={{ color: "var(--color-fg-muted)" }}>
-        {seatsLabel} · {seats}
-      </span>
+      {seats > 1 && (
+        <span className="text-[7px] sm:text-[8px]" style={{ color: "var(--color-fg-muted)" }}>
+          {seatsLabel} · {seats}
+        </span>
+      )}
     </div>
   );
 }
@@ -696,6 +704,12 @@ function InvitationScreens({
   const [rsvpPhone, setRsvpPhone] = useState("");
   const [attending, setAttending] = useState<boolean | null>(null);
   const [rsvpPartySize, setRsvpPartySize] = useState(guest.allowedCount);
+  const [repliedCount, setRepliedCount] = useState(guest.repliedCount ?? null);
+  const people = peopleComing({
+    allowedCount: guest.allowedCount,
+    allowGuestPartySize: event.allowGuestPartySize,
+    replied: repliedCount,
+  });
   const [rsvpMessage, setRsvpMessage] = useState("");
   const countdown = useCountdown(event.eventDate);
   const breakpoint = useStageBreakpoint(Boolean(builder));
@@ -747,7 +761,7 @@ function InvitationScreens({
       builder
         ? withKunyasBound(resolveContent({
             guestName: guest.nameAr,
-            allowedCount: guest.allowedCount,
+            allowedCount: people,
             couples,
             openingKind: event.openingKind,
             hostMode: event.hostMode,
@@ -764,7 +778,7 @@ function InvitationScreens({
             regionName: event.regionName ?? null,
           }))
         : null,
-    [builder, couples, event, guest],
+    [builder, couples, event, guest, people],
   );
 
   // The composed wording the LEGACY screens print — the same helpers the
@@ -852,6 +866,7 @@ function InvitationScreens({
   ) {
     if (mode === "preview") {
       scrollToOutcomeRef.current = true;
+      setRepliedCount(details.partySize ?? null);
       setCurrentStatus(response);
       return;
     }
@@ -863,6 +878,7 @@ function InvitationScreens({
         return;
       }
       scrollToOutcomeRef.current = true;
+      setRepliedCount(details.partySize ?? null);
       setCurrentStatus(response);
       if (result.qrDataUrl) setCurrentQr(result.qrDataUrl);
     });
@@ -883,8 +899,9 @@ function InvitationScreens({
   // the same server action `respond` uses — and hands back the entry QR. All
   // this has to do is move the page on to the pass, exactly as `respond` does.
 
-  function handleStageRsvp(response: RsvpResponse, qr: string | null) {
+  function handleStageRsvp(response: RsvpResponse, qr: string | null, partySize: number) {
     scrollToOutcomeRef.current = true;
+    setRepliedCount(partySize);
     setCurrentStatus(response);
     if (qr) setCurrentQr(qr);
   }
@@ -1330,7 +1347,7 @@ function InvitationScreens({
       nameLabel={g.passName}
       name={shownGuestName}
       seatsLabel={g.passSeatsShort}
-      seats={guest.allowedCount}
+      seats={people}
     />
   ) : currentQr ? (
     // eslint-disable-next-line @next/next/no-img-element
@@ -1786,7 +1803,9 @@ function InvitationScreens({
                     <FakeQr />
                   )}
                   <p className="text-sm text-[var(--color-fg-muted)]">{g.passName}: {shownGuestName}</p>
-                  <p className="text-sm text-[var(--color-fg-muted)]">{g.passSeats}: {guest.allowedCount}</p>
+                  {people > 1 && (
+                    <p className="text-sm text-[var(--color-fg-muted)]">{g.passSeats}: {people}</p>
+                  )}
                 </div>
               )
             ) : (

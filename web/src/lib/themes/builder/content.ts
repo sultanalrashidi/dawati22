@@ -353,7 +353,7 @@ export interface InvitationContentInput extends Partial<InvitationTextFields> {
   couples: CoupleInput[];
   /** Legacy — no longer written by the form. Still printed by the `greeting` field. */
   familiesGreetingAr: string | null;
-  /** This guest's invitation capacity, not the party size chosen in the RSVP. */
+  /** People on this invitation, the guest included — see `peopleComing`. */
   allowedCount?: number;
   /** Optional extra text under the composed invitation line. */
   invitationTextAr: string;
@@ -674,6 +674,23 @@ export function interpolate(text: string, content: ResolvedContent): string {
     return content.perCouple.map((couple) => fill({ ...content, ...couple })).join("\n");
   }
   return fill(content);
+}
+
+const COUNT_TOKEN = "{allowedCount}";
+
+/**
+ * The lines a static text layer prints: `interpolate`, except for a line that
+ * counts people. The invited guest is not her own companion, so a line that
+ * says «المرافقين» counts everyone but her, and a guest who comes alone gets
+ * no count line at all.
+ */
+export function staticTextLines(text: string, content: ResolvedContent): string[] {
+  const people = Number(content.allowedCount);
+  const template = text
+    .split("\n")
+    .filter((line) => !line.includes(COUNT_TOKEN) || people > 1)
+    .map((line) => (line.includes("مرافق") ? line.replaceAll(COUNT_TOKEN, String(people - 1)) : line));
+  return template.length > 0 ? interpolate(template.join("\n"), content).split("\n") : [];
 }
 
 /**

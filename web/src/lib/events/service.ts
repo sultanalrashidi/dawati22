@@ -585,6 +585,7 @@ export async function getEventSendQueue(eventId: string, userId: string) {
     select: {
       id: true,
       name: true,
+      type: true,
       hostLineAr: true,
       invitationTextAr: true,
       groomNameAr: true,

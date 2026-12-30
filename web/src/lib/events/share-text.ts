@@ -33,8 +33,11 @@ export interface ShareTextSource extends Partial<InvitationTextFields> {
   brideNameAr: string | null;
   brideFamilyAr: string | null;
   couples?: readonly (CoupleInput & { sortOrder?: number })[] | null;
-  /** `ENGAGEMENT` is a عقد قران (ملكة), worded as its card is. */
-  type?: string | null;
+  /**
+   * `ENGAGEMENT` is a عقد قران (ملكة), worded as its card is. Required: a query
+   * that left it out compiled, and sent milka guests a wedding's sentence.
+   */
+  type: string;
 }
 
 /**
